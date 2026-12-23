@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caveirinha — Estudo Tático, Provas Policiais &amp; Radar</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            caveira: {
+              bg: '#07080a',
+              header: '#0b0d10',
+              card: '#12151a',
+              inner: '#181c22',
+              border: '#262b33',
+              red: '#dc2626',
+              redHover: '#ef4444',
+              gold: '#c9a227',
+              bone: '#f1f3f5',
+              lead: '#9aa3b2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Efeito 3D Flip para o Flashcard */
+    .perspective-1200 { perspective: 1200px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Lacunas Cloze clicáveis */
+    .cloze-blank {
+      display: inline-block;
+      padding: 0.08rem 0.55rem;
+      margin: 0 0.1rem;
+      border-radius: 0.45rem;
+      font-weight: 700;
+      background: rgba(220, 38, 38, 0.16);
+      color: #ef4444;
+      border: 1px dashed rgba(239, 68, 68, 0.55);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cloze-blank:hover { background: rgba(220, 38, 38, 0.28); }
+    html:not(.dark) .cloze-blank {
+      background: rgba(220, 38, 38, 0.1);
+      color: #b91c1c;
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+    .cloze-revealed {
+      display: inline-block;
+      padding: 0.05rem 0.45rem;
+      margin: 0 0.08rem;
+      border-radius: 0.4rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    html:not(.dark) .cloze-revealed {
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.35);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal { animation: modalPop 0.24s ease-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-[#07080a] dark:text-[#f1f3f5] min-h-screen flex flex-col transition-colors duration-300 selection:bg-red-600/30 antialiased">
+
+  <!-- ===================== CABEÇALHO PRINCIPAL ===================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-[#262b33] bg-white/95 dark:bg-[#0b0d10]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Logo Caveirinha -->
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="switchTab('flashcards')">
+        <div class="w-9 h-9 rounded-xl bg-[#12151a] border border-red-600/60 flex items-center justify-center shadow-lg shadow-red-900/30 p-1.5">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Logo Caveirinha">
+            <path d="M32 6C19.8 6 10 15.2 10 27c0 6.8 3.2 12.6 8.4 16.4V51c0 2.2 1.8 4 4 4h2.6v-4h3v4h8v-4h3v4h2.6c2.2 0 4-1.8 4-4v-7.6C50.8 39.6 54 33.8 54 27 54 15.2 44.2 6 32 6z" fill="#e2e8f0"/>
+            <ellipse cx="23" cy="27" rx="5.5" ry="6.2" fill="#07080a"/>
+            <ellipse cx="41" cy="27" rx="5.5" ry="6.2" fill="#07080a"/>
+            <circle cx="23" cy="27" r="1.5" fill="#dc2626"/>
+            <circle cx="41" cy="27" r="1.5" fill="#dc2626"/>
+            <path d="M32 33l-3.6 6h7.2L32 33z" fill="#07080a"/>
+            <rect x="24.5" y="45.5" width="3" height="4.5" rx="1" fill="#07080a"/>
+            <rect x="30.5" y="45.5" width="3" height="4.5" rx="1" fill="#07080a"/>
+            <rect x="36.5" y="45.5" width="3" height="4.5" rx="1" fill="#07080a"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="text-base font-black tracking-tight leading-none text-slate-900 dark:text-[#f1f3f5]">Caveir<span class="text-[#dc2626]">inha</span></h1>
+          <p class="text-[10px] text-slate-500 dark:text-[#9aa3b2] font-medium mt-0.5">Estudo Tático, Provas Policiais &amp; Radar</p>
+        </div>
+      </div>
+
+      <!-- Abas Desktop -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] p-1 rounded-xl">
+        <button data-tab="flashcards" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Flashcards</button>
+        <button data-tab="simulado" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Simulado</button>
+        <button data-tab="estatisticas" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Estatísticas</button>
+        <button data-tab="historico" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Histórico</button>
+        <button data-tab="revisoes" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Revisões</button>
+        <button data-tab="radar" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Radar</button>
+        <button data-tab="perfil" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Perfil</button>
+      </nav>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Timer da Prova (visível quando uma prova está em andamento) -->
+        <div id="headerExamTimerWrap" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] font-mono text-xs font-bold text-[#c9a227]">
+          ⏱ <span id="examTimerDisplay">00:00</span>
+        </div>
+
+        <button id="btnHeaderRank" onclick="switchTab('perfil')" title="Sua Patente Atual" class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] hover:border-red-600/50 transition">
+          <div id="headerRankIcon" class="w-6 h-6 rounded-lg flex items-center justify-center"></div>
+          <div class="text-left leading-tight">
+            <div id="headerRankName" class="text-[11px] font-bold">Soldado</div>
+            <div id="headerRankCards" class="text-[9px] text-slate-500 dark:text-[#9aa3b2]">0 cards</div>
+          </div>
+        </button>
+
+        <button id="btnNewCard" title="Gerar / Expandir Biblioteca" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-[#dc2626] hover:bg-[#ef4444] text-white shadow-md shadow-red-900/30 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden md:inline">Expandir</span>
+        </button>
+
+        <button id="btnThemeToggle" title="Alternar Tema Claro/Escuro" class="p-2 rounded-xl border border-slate-200 dark:border-[#262b33] bg-white dark:bg-[#12151a] hover:border-red-600/50 transition">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-[#c9a227]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Abas Mobile (scroll horizontal) -->
+    <div class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 pb-2.5 pt-1">
+      <button data-tab="flashcards" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold">Flashcards</button>
+      <button data-tab="simulado" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Simulado</button>
+      <button data-tab="estatisticas" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Estatísticas</button>
+      <button data-tab="historico" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Histórico</button>
+      <button data-tab="revisoes" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Revisões</button>
+      <button data-tab="radar" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Radar</button>
+      <button data-tab="perfil" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">Perfil</button>
+    </div>
+  </header>
+
+  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- ===================== ABA 1: FLASHCARDS ===================== -->
+    <section id="tab-flashcards" class="tab-section space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-3 sm:p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="fcCategoryFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626]">
+            <option value="ALL">Todas as categorias</option>
+          </select>
+          <select id="fcTypeFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626]">
+            <option value="ALL">Todos os tipos</option>
+            <option value="Conceito">Conceito</option>
+            <option value="Literalidade">Literalidade</option>
+            <option value="Diferenciacao">Diferenciação</option>
+            <option value="Prazo">Prazo / Número</option>
+            <option value="Cloze">Cloze</option>
+          </select>
+          <select id="fcSourceFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626]">
+            <option value="ALL">Origem: Todos</option>
+            <option value="native">Nativos</option>
+            <option value="custom">Meus Cards (IA &amp; Importados)</option>
+          </select>
+          <input id="fcSearch" type="text" placeholder="Buscar no baralho..." class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626] w-40 sm:w-48" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] text-xs font-mono font-bold">
+            <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+            <span id="fcTimerDisplay">00:00</span>
+            <button id="btnFcTimerToggle" class="text-[11px] font-sans font-bold text-[#dc2626] hover:underline ml-1">Iniciar</button>
+          </div>
+          <button id="btnFcShuffle" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-red-600/50 transition">Embaralhar (S)</button>
+          <button id="btnExportAnki" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#c9a227]/60 text-[#c9a227] transition">Anki (.txt)</button>
+          <button id="btnExportJson" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-slate-400 transition">Backup (.json)</button>
+          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600/15 border border-emerald-500/40 text-emerald-500 hover:bg-emerald-600 hover:text-white cursor-pointer transition" title="Merge aditivo offline preservando histórico e evitando duplicatas">
+            Importar JSON
+            <input id="inputImportJsonOffline" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Barra de Progresso da Sessão -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#9aa3b2] px-1">
+        <div class="flex items-center gap-3">
+          <span>Card <strong id="fcCounter" class="text-slate-900 dark:text-white">1 / 1</strong></span>
+          <span id="fcLibraryStats" class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-[#181c22] text-[11px] font-semibold">0 cards</span>
+        </div>
+        <span id="fcTotalSeenLabel">Total vistos na carreira: <strong class="text-[#c9a227]">0</strong></span>
+      </div>
+      <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#181c22] overflow-hidden">
+        <div id="fcProgressBar" class="h-full bg-gradient-to-r from-[#dc2626] to-[#c9a227] transition-all duration-300" style="width: 1%;"></div>
+      </div>
+
+      <!-- Banner de Meta de Apresentação: Rumo aos 1.000 Flashcards até 25/12 (auto-oculta >= 1000) -->
+      <div id="goalBanner" class="bg-gradient-to-r from-[#12151a] via-[#181c22] to-[#12151a] border border-[#c9a227]/40 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#c9a227]/15 border border-[#c9a227]/40 flex items-center justify-center text-lg">🎯</div>
+          <div>
+            <div class="text-xs font-black text-[#f1f3f5] flex items-center gap-2 flex-wrap">
+              <span>Meta de Apresentação • 25/12</span>
+              <span id="goalCountdown" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600/20 text-red-400 border border-red-600/30">3 dias restantes</span>
+            </div>
+            <p class="text-[11px] text-[#9aa3b2] mt-0.5">
+              Biblioteca unificada: <strong id="goalCardCount" class="text-[#c9a227]">0</strong> / <strong>1.000</strong> flashcards acumulados
+            </p>
+          </div>
+        </div>
+        <div class="w-full sm:w-48">
+          <div class="flex justify-between text-[10px] font-bold text-[#9aa3b2] mb-1">
+            <span>Progresso da Meta</span>
+            <span id="goalCardPct" class="text-[#c9a227]">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-[#07080a] overflow-hidden border border-[#262b33]">
+            <div id="goalCardBar" class="h-full bg-gradient-to-r from-[#dc2626] via-[#c9a227] to-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3D -->
+      <div class="max-w-3xl mx-auto pt-2">
+        <div id="flashcardContainer" class="perspective-1200 w-full h-[310px] sm:h-[340px] cursor-pointer select-none">
+          <div id="flashcardInner" class="flip-inner">
+            <!-- Frente -->
+            <div class="flip-face bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="fcFrontCategory" class="px-3 py-1 rounded-full text-[11px] font-bold bg-red-600/15 text-red-500 border border-red-600/30">Categoria</span>
+                  <span id="fcSourceBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#c9a227]/15 text-[#c9a227] border border-[#c9a227]/40">IA</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="fcFrontType" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-[#181c22] text-slate-500 dark:text-[#9aa3b2]">Tipo</span>
+                  <button id="btnDeleteCustomCard" title="Excluir card personalizado" onclick="event.stopPropagation(); deleteCurrentCustomCard();" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-red-600/15 text-red-500 hover:bg-red-600 hover:text-white transition">Excluir</button>
+                </div>
+              </div>
+              <div id="fcFrontText" class="text-lg sm:text-xl font-bold text-center leading-relaxed my-auto px-2 overflow-y-auto max-h-48"></div>
+              <div class="text-center text-[11px] text-slate-400 dark:text-[#9aa3b2]">Clique no card ou pressione <strong>Espaço</strong> para virar</div>
+            </div>
+            <!-- Verso -->
+            <div class="flip-face flip-back bg-slate-50 dark:bg-[#181c22] border-2 border-red-600/40 rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#c9a227]/15 text-[#c9a227] border border-[#c9a227]/40">Resposta</span>
+                <span id="fcBackCategory" class="text-[11px] font-semibold text-slate-500 dark:text-[#9aa3b2]">Categoria</span>
+              </div>
+              <div id="fcBackText" class="text-base sm:text-lg font-medium text-center leading-relaxed my-auto px-2 overflow-y-auto max-h-48"></div>
+              <div class="text-center text-[11px] text-slate-400 dark:text-[#9aa3b2]">Use as setas <strong>← / →</strong> para avançar • Revisão livre</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles de Navegação Livre -->
+        <div class="flex items-center justify-center gap-3 mt-5">
+          <button id="btnFcPrev" class="px-5 py-3 rounded-xl text-sm font-bold bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] hover:border-red-600/60 transition shadow-sm">← Anterior</button>
+          <button id="btnFcFlip" class="px-6 py-3 rounded-xl text-sm font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white shadow-lg shadow-red-900/30 transition">Virar Card</button>
+          <button id="btnFcNext" class="px-5 py-3 rounded-xl text-sm font-bold bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] hover:border-red-600/60 transition shadow-sm">Próximo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ABA 2: SIMULADO (BANCO DE PROVAS POLICIAIS) ===================== -->
+    <section id="tab-simulado" class="tab-section hidden space-y-6">
+
+      <!-- Sub-tela 1: Seleção de Prova (Carreira) -->
+      <div id="examViewHome" class="space-y-6">
+        <div class="bg-gradient-to-r from-[#12151a] via-[#181c22] to-[#12151a] border border-[#262b33] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[#f1f3f5]">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#dc2626]/15 text-[#ef4444] border border-[#dc2626]/30">
+              Cadernos Completos de Concurso
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Escolha sua Prova Simulada</h2>
+            <p class="text-xs sm:text-sm text-[#9aa3b2] leading-relaxed">
+              Cadernos com <strong>divisão real por disciplinas</strong> das carreiras policiais. Todas as questões respondidas alimentam automaticamente a aba <strong>Estatísticas</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 bg-[#07080a] border border-[#262b33] rounded-2xl p-4 min-w-[240px]">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#c9a227]">Modo de Aplicação</span>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="radio" name="examMode" value="prova" checked class="accent-[#dc2626]" />
+              <span>Modo Prova (Gabarito ao entregar)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="radio" name="examMode" value="treino" class="accent-[#dc2626]" />
+              <span>Modo Treino (Correção imediata)</span>
+            </label>
+            <button onclick="exportExamsJson()" class="mt-1 w-full py-1.5 rounded-xl bg-[#181c22] hover:border-[#c9a227]/60 border border-[#262b33] text-[#c9a227] text-[11px] font-bold transition">
+              Exportar Provas (.json)
+            </button>
+          </div>
+        </div>
+
+        <div id="examsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Sub-tela 2: Ambiente da Prova -->
+      <div id="examViewActive" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="activeExamTitle" class="text-base font-black">Prova</h2>
+              <p id="activeExamBoard" class="text-[11px] text-slate-500 dark:text-[#9aa3b2]"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="activeExamModeBadge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#c9a227]/15 text-[#c9a227] border border-[#c9a227]/40">Modo Prova</span>
+              <button onclick="goExamHome()" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/60 transition">← Trocar Prova</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-[#262b33] pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="qNumberBadge" class="px-3 py-1 rounded-lg text-xs font-black bg-[#dc2626] text-white">Q01</span>
+                <span id="qDisciplineBadge" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#181c22] text-[#c9a227] border border-[#c9a227]/35">Disciplina</span>
+                <span id="qFormatBadge" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-[#181c22] text-slate-500 dark:text-[#9aa3b2] border border-slate-200 dark:border-[#262b33]">Múltipla Escolha</span>
+              </div>
+              <button onclick="clearCurrentAnswer()" class="text-[11px] font-semibold text-slate-500 dark:text-[#9aa3b2] hover:text-[#ef4444] transition">
+                Limpar marcação
+              </button>
+            </div>
+
+            <p id="qText" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+
+            <!-- Opções C/E -->
+            <div id="optsCE" class="hidden grid grid-cols-2 gap-3">
+              <button onclick="selectExamOption('C')" data-opt="C" class="opt-btn py-3.5 rounded-2xl text-sm font-black border transition">✓ CERTO</button>
+              <button onclick="selectExamOption('E')" data-opt="E" class="opt-btn py-3.5 rounded-2xl text-sm font-black border transition">✗ ERRADO</button>
+            </div>
+
+            <!-- Opções Múltipla Escolha A-E -->
+            <div id="optsMC" class="hidden space-y-2.5"></div>
+
+            <!-- Feedback -->
+            <div id="examFeedbackBox" class="hidden rounded-2xl p-4 border space-y-1.5">
+              <div id="examFeedbackTitle" class="text-xs sm:text-sm font-black"></div>
+              <p id="examFeedbackComment" class="text-xs sm:text-sm leading-relaxed opacity-95"></p>
+            </div>
+
+            <!-- Navegação -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-[#262b33]">
+              <button onclick="prevExamQuestion()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/50 transition">← Anterior</button>
+              <div class="flex items-center gap-2">
+                <button onclick="nextExamQuestion()" id="btnExamNext" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">Próxima →</button>
+                <button onclick="finishExam()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition">Entregar Prova</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartão-Resposta Sticky -->
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5 space-y-4 sticky top-20">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-black">Cartão-Resposta</h3>
+              <span id="sheetProgress" class="text-[11px] font-bold text-[#c9a227]">0 / 0</span>
+            </div>
+            <div id="sheetDisciplines" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1"></div>
+            <button onclick="finishExam()" class="w-full py-3 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition">
+              Finalizar e Corrigir Prova
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Sub-tela 3: Resultado da Prova -->
+      <div id="examViewResult" class="hidden space-y-6">
+        <div class="bg-white dark:bg-[#12151a] border border-[#c9a227]/50 rounded-3xl p-6 sm:p-8 text-center space-y-3">
+          <p id="resExamName" class="text-xs font-black uppercase tracking-widest text-[#c9a227]"></p>
+          <div id="resScorePct" class="text-5xl font-black text-emerald-500">0%</div>
+          <p id="resSummaryLine" class="text-sm text-slate-500 dark:text-[#9aa3b2]"></p>
+          <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+            <button onclick="reviewExam()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">Revisar Prova Comentada</button>
+            <button onclick="switchTab('estatisticas')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">Ver Estatísticas</button>
+            <button onclick="goExamHome()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#c9a227] transition">Escolher Outra Prova</button>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base font-black">Desempenho por Disciplina</h3>
+          <div id="resDisciplineBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ABA 3: ESTATÍSTICAS ===================== -->
+    <section id="tab-estatisticas" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black">Meu Painel</h2>
+          <p class="text-xs text-slate-500 dark:text-[#9aa3b2]">Mensuração de desempenho nas provas policiais e constância.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] p-1">
+            <button data-period="today" class="stat-period-btn px-3 py-1.5 rounded-lg text-xs font-bold">Hoje</button>
+            <button data-period="7d" class="stat-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold">7 dias</button>
+            <button data-period="30d" class="stat-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold">30 dias</button>
+            <button data-period="all" class="stat-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Sempre</button>
+          </div>
+          <button id="btnResetStats" class="px-3 py-2 rounded-xl text-xs font-semibold border border-red-600/40 text-red-500 hover:bg-red-600/10 transition">Zerar dados</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-[#9aa3b2] uppercase">Resoluções</div>
+          <div id="kpiTotal" class="text-2xl font-black mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-emerald-500 uppercase">Acertos</div>
+          <div id="kpiCorrect" class="text-2xl font-black text-emerald-500 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-red-500 uppercase">Erros</div>
+          <div id="kpiWrong" class="text-2xl font-black text-red-500 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-[#9aa3b2] uppercase">Tempo de Estudo</div>
+          <div id="kpiTime" class="text-2xl font-black mt-1">0min</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-[#c9a227] uppercase">Constância</div>
+          <div id="kpiStreak" class="text-2xl font-black text-[#c9a227] mt-1">0 dias</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-5 flex flex-col items-center">
+          <h3 class="text-sm font-bold self-start mb-4">Percentual de Rendimento (Acertos vs. Erros)</h3>
+          <svg id="donutChart" viewBox="0 0 200 200" class="w-44 h-44"></svg>
+          <div class="flex items-center gap-5 mt-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Acertos</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#dc2626]"></span>Erros</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-5 flex flex-col">
+          <h3 class="text-sm font-bold mb-4">Resoluções ao Longo do Tempo</h3>
+          <svg id="lineChart" viewBox="0 0 420 180" class="w-full h-44"></svg>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-5">
+        <h3 class="text-sm font-bold mb-3">Matérias com Mais Erros nos Simulados</h3>
+        <div id="weaknessList" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ABA 4: HISTÓRICO ===================== -->
+    <section id="tab-historico" class="tab-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black">Histórico de Estudos</h2>
+          <p class="text-xs text-slate-500 dark:text-[#9aa3b2]">Sessões registradas.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="histCategoryFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] outline-none">
+            <option value="ALL">Todas as matérias</option>
+          </select>
+          <button id="btnAddStudy" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">+ Adicionar Estudo</button>
+        </div>
+      </div>
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================== ABA 5: REVISÕES ===================== -->
+    <section id="tab-revisoes" class="tab-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black">Revisões Programadas</h2>
+          <p class="text-xs text-slate-500 dark:text-[#9aa3b2]">Gerencie sua fila de revisões.</p>
+        </div>
+        <button id="btnAddReview" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">+ Nova revisão</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-[#262b33] pb-2">
+        <button data-rstatus="Programada" class="rev-tab px-3.5 py-1.5 rounded-lg text-xs font-bold">Programadas</button>
+        <button data-rstatus="Atrasada" class="rev-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold">Atrasadas</button>
+        <button data-rstatus="Ignorada" class="rev-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold">Ignoradas</button>
+        <button data-rstatus="Concluída" class="rev-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold">Concluídas</button>
+      </div>
+      <div id="reviewsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ===================== ABA 6: RADAR DE CONCURSOS ===================== -->
+    <section id="tab-radar" class="tab-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black">Notícias &amp; Radar de Concursos</h2>
+          <p class="text-xs text-slate-500 dark:text-[#9aa3b2]">Acompanhe oportunidades abertas e previstas.</p>
+        </div>
+        <button id="btnAddContest" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">+ Cadastrar Concurso</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-3">
+        <select id="radarAreaFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none">
+          <option value="ALL">Área: Todas</option>
+          <option value="Policial">Policial</option>
+          <option value="Tribunais">Tribunais</option>
+          <option value="Administrativa">Administrativa</option>
+          <option value="Fiscal">Fiscal</option>
+          <option value="Saúde">Saúde</option>
+          <option value="Educação">Educação</option>
+        </select>
+        <select id="radarScopeFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none">
+          <option value="ALL">Abrangência: Todas</option>
+          <option value="Nacional">Nacional</option>
+          <option value="UF">Estadual (UF)</option>
+        </select>
+        <select id="radarStatusFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none">
+          <option value="ALL">Status: Todos</option>
+          <option value="Edital aberto">Edital aberto</option>
+          <option value="Previsto">Previsto</option>
+          <option value="Comissão formada">Comissão formada</option>
+          <option value="Banca definida">Banca definida</option>
+          <option value="Autorizado">Autorizado</option>
+        </select>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#181c22] cursor-pointer">
+          <input id="radarFavOnly" type="checkbox" class="accent-[#dc2626]" />
+          Apenas acompanhados
+        </label>
+      </div>
+      <div id="radarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ===================== ABA 7: PERFIL GAMIFICADO ===================== -->
+    <section id="tab-perfil" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div id="profileAvatarBox" class="w-24 h-24 rounded-3xl border-2 flex items-center justify-center p-2.5 shadow-xl mb-3"></div>
+            <h2 id="profileDisplayName" class="text-xl font-black">Estudante</h2>
+            <p id="profileDisplayInsta" class="text-xs text-slate-500 dark:text-[#9aa3b2]">@estudante</p>
+            <div class="mt-2 px-3 py-1 rounded-full bg-[#c9a227]/15 border border-[#c9a227]/40 text-[#c9a227] text-xs font-black">
+              <span id="profileRankTitle">Soldado (SD)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-[11px] font-semibold">
+              <span id="profileProgressLabel">0 / 150 cards</span>
+              <span id="profileDaysEst" class="text-[#c9a227]">~13 dias</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-[#181c22] overflow-hidden">
+              <div id="profileProgressBar" class="h-full bg-gradient-to-r from-[#dc2626] to-[#c9a227] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 dark:text-[#9aa3b2]">Nome</label>
+              <input id="inputProfileName" type="text" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 dark:text-[#9aa3b2]">@Instagram</label>
+              <input id="inputProfileInsta" type="text" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none" />
+            </div>
+            <div class="col-span-2">
+              <label class="text-[10px] font-semibold text-slate-500 dark:text-[#9aa3b2]">Meta diária de flashcards</label>
+              <input id="inputDailyGoal" type="number" min="1" max="500" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9aa3b2] mb-2">Cor do Fundo do Avatar</p>
+            <div id="avatarThemePicker" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <button id="btnSaveProfile" class="w-full py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">Salvar Perfil</button>
+
+          <div class="border-t border-slate-200 dark:border-[#262b33] pt-3">
+            <p class="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9aa3b2] mb-2">Teste Rápido de Promoção</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-boost="50" class="boost-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#c9a227]">+50</button>
+              <button data-boost="150" class="boost-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#c9a227]">+150</button>
+              <button data-boost="500" class="boost-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] hover:border-[#c9a227]">+500</button>
+            </div>
+          </div>
+
+          <button id="btnShareProfileSummary" class="w-full py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-red-700 via-red-600 to-[#c9a227] text-white shadow-md hover:opacity-95 transition">
+            Compartilhar Patente no Instagram (Story 9:16)
+          </button>
+        </div>
+
+        <div class="lg:col-span-2 space-y-5">
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5">
+            <h3 class="text-sm font-black mb-3">Carreira Militar (17 Patentes — Soldado a Marechal)</h3>
+            <div id="ranksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+          </div>
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5">
+            <h3 class="text-sm font-black mb-3">Conquistas</h3>
+            <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-3 px-4 text-center text-[11px] text-slate-400 dark:text-[#9aa3b2] border-t border-slate-200/50 dark:border-[#262b33]">
+    <strong>Caveirinha</strong> • Atalhos nos Flashcards: <strong>Espaço/Enter</strong> (virar) • <strong>← / →</strong> (navegar) • <strong>S</strong> (embaralhar) • Persistência local unificada (prefixo <code>cv_</code>).
+  </footer>
+
+  <!-- ===================== MODAIS ===================== -->
+
+  <!-- Modal: + Gerar / Expandir Biblioteca -->
+  <div id="modalNewCard" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5 sm:p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-black">+ Gerar / Expandir Biblioteca</h3>
+          <p class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">Crie com IA, importe em lote (.txt/.csv) ou adicione manualmente.</p>
+        </div>
+        <button type="button" data-close="modalNewCard" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22]">Fechar</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-[#181c22] p-1 rounded-xl border border-slate-200 dark:border-[#262b33]">
+        <button type="button" data-libmode="ai" class="lib-mode-btn py-2 rounded-lg text-xs font-bold bg-[#dc2626] text-white transition">A. Gerar com IA</button>
+        <button type="button" data-libmode="import" class="lib-mode-btn py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#9aa3b2] transition">B. Importar Lote</button>
+        <button type="button" data-libmode="manual" class="lib-mode-btn py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#9aa3b2] transition">C. Manual</button>
+      </div>
+
+      <!-- MODO A: Gerar com IA -->
+      <div id="libModeAI" class="space-y-3">
+        <textarea id="aiTopicInput" rows="3" placeholder="Digite um tema (ex.: Princípios da Licitação na Lei 14.133) ou cole um trecho de estudo..." class="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626]"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="aiCategory" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]"></select>
+          <select id="aiFormat" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+            <option value="Misto">Formato: Misto</option>
+            <option value="Conceito">Conceito</option>
+            <option value="Literalidade">Literalidade</option>
+            <option value="Diferenciacao">Diferenciação</option>
+            <option value="Prazo">Prazo / Número</option>
+            <option value="Cloze">Cloze ({{c1::lacuna}})</option>
+          </select>
+          <select id="aiCount" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+            <option value="3">3 cards</option>
+            <option value="5" selected>5 cards</option>
+            <option value="10">10 cards</option>
+          </select>
+        </div>
+        <input id="aiNewCategory" type="text" placeholder="Ou criar nova categoria aberta (opcional)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#c9a227]" />
+        <button type="button" id="btnGenerateAI" class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-red-700 via-red-600 to-[#c9a227] text-white shadow-md hover:opacity-95 transition">
+          Gerar Flashcards com IA
+        </button>
+        <div id="aiLoading" class="hidden text-center text-xs text-[#c9a227] font-semibold py-2">Gerando flashcards de alto rendimento...</div>
+        <div id="aiPreviewContainer" class="hidden space-y-2.5 pt-2 border-t border-slate-200 dark:border-[#262b33]">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span>Pré-visualização</span>
+            <button type="button" id="btnAiAddSelected" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Adicionar à Biblioteca</button>
+          </div>
+          <div id="aiPreviewList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- MODO B: Importar em Lote -->
+      <div id="libModeImport" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#9aa3b2]">
+          <span>Formato por linha: <strong>Frente;Verso;Categoria;Tipo</strong> (detecta <code>;</code>, <code>Tab</code> ou <code>,</code>).</span>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] font-semibold cursor-pointer hover:border-red-600/50">
+            Carregar .txt / .csv
+            <input id="importFileInput" type="file" accept=".txt,.csv" class="hidden" />
+          </label>
+        </div>
+        <textarea id="importBatchText" rows="5" placeholder="O que é SWOT?;Forças, Fraquezas, Oportunidades e Ameaças.;Administracao_Publica;Conceito" class="w-full px-3 py-2.5 rounded-xl text-xs font-mono bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#dc2626]"></textarea>
+        <div class="flex items-center justify-between text-xs">
+          <span id="importStatsPreview" class="text-slate-500 dark:text-[#9aa3b2]">Cole linhas acima ou carregue um arquivo.</span>
+          <button type="button" id="btnImportBatchConfirm" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Importar Válidos</button>
+        </div>
+      </div>
+
+      <!-- MODO C: Cadastro Manual -->
+      <form id="formNewCard" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="ncCategory" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]"></select>
+          <select id="ncType" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+            <option value="Conceito">Conceito</option>
+            <option value="Literalidade">Literalidade</option>
+            <option value="Diferenciacao">Diferenciação</option>
+            <option value="Prazo">Prazo / Número</option>
+            <option value="Cloze">Cloze</option>
+          </select>
+        </div>
+        <input id="ncNewCategory" type="text" placeholder="Ou criar nova categoria aberta (opcional)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] outline-none focus:border-[#c9a227]" />
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] font-semibold text-slate-500 dark:text-[#9aa3b2]">Frente do Flashcard</span>
+          <button type="button" id="btnInsertCloze" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#c9a227]/15 text-[#c9a227] border border-[#c9a227]/40 hover:bg-[#c9a227]/25">+ Inserir Cloze {{c1::texto}}</button>
+        </div>
+        <textarea id="ncFront" rows="3" required placeholder="Frente (aceita {{c1::lacuna}})" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]"></textarea>
+        <textarea id="ncBack" rows="3" required placeholder="Verso / Resposta" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]"></textarea>
+        <div class="flex justify-end pt-1">
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white">Salvar Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Promoção de Patente -->
+  <div id="modalPromotion" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white dark:bg-[#12151a] border-2 border-[#c9a227]/70 rounded-3xl shadow-2xl w-full max-w-md p-7 text-center relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#dc2626] via-[#c9a227] to-slate-300"></div>
+      <p class="text-xs font-black uppercase tracking-[0.22em] text-[#c9a227] mb-3">PROMOÇÃO • CAVEIRINHA!</p>
+      <div id="promoAvatarBox" class="w-28 h-28 mx-auto rounded-3xl border-2 border-[#c9a227]/70 flex items-center justify-center p-3 shadow-xl mb-4"></div>
+      <h3 class="text-2xl font-extrabold mb-1">Você foi promovido!</h3>
+      <p id="promoRankTitle" class="text-lg font-black text-red-500 mb-2">Cabo</p>
+      <p id="promoSubtitle" class="text-xs text-slate-500 dark:text-[#9aa3b2] mb-6"></p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button type="button" id="btnPromoShareStory" class="px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-red-700 via-red-600 to-[#c9a227] text-white shadow-lg hover:opacity-95 transition">Compartilhar no Instagram Story</button>
+        <button type="button" data-close="modalPromotion" class="px-5 py-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#181c22] border border-transparent dark:border-[#262b33] transition">Continuar Estudando</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Instagram Story 9:16 -->
+  <div id="modalStory" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-5 w-full max-w-sm space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black">Story 9:16 — Caveirinha</h3>
+        <button type="button" data-close="modalStory" class="text-xs font-bold text-slate-400 hover:text-white">Fechar</button>
+      </div>
+      <canvas id="storyCanvas" width="540" height="960" class="w-full rounded-2xl border border-[#262b33]"></canvas>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnDownloadStory" class="py-2 rounded-xl text-xs font-bold bg-[#dc2626] text-white hover:bg-[#ef4444] transition">Baixar PNG</button>
+        <button id="btnCopyCaption" class="py-2 rounded-xl text-xs font-bold bg-[#c9a227] text-black hover:opacity-90 transition">Copiar Legenda</button>
+      </div>
+      <button id="btnWebShareStory" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">Compartilhar (Celular)</button>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Zerar Estatísticas -->
+  <div id="modalConfirmReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl text-center">
+      <h3 class="text-base font-black text-red-500">Zerar Estatísticas?</h3>
+      <p class="text-xs text-slate-500 dark:text-[#9aa3b2]">Isso apagará o histórico de acertos e erros dos simulados. Seus flashcards e patente serão mantidos.</p>
+      <div class="flex gap-2 justify-center pt-1">
+        <button type="button" data-close="modalConfirmReset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#181c22]">Cancelar</button>
+        <button type="button" id="btnConfirmResetStats" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white">Sim, zerar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Estudo -->
+  <div id="modalAddStudy" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <form id="formAddStudy" class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-6 w-full max-w-md space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">+ Registrar Estudo</h3>
+        <button type="button" data-close="modalAddStudy" class="text-xs font-semibold text-slate-400 hover:text-white">Fechar</button>
+      </div>
+      <select id="stCategory" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]"></select>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="stType" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+          <option value="Flashcards">Flashcards</option>
+          <option value="Questões">Questões</option>
+          <option value="PDF / Leitura">PDF / Leitura</option>
+          <option value="Videoaula">Videoaula</option>
+          <option value="Revisão">Revisão</option>
+        </select>
+        <input id="stMinutes" type="number" min="1" value="30" required class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      </div>
+      <input id="stNote" type="text" placeholder="Observação (opcional)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      <div class="flex justify-end pt-1">
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Nova Revisão -->
+  <div id="modalAddReview" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <form id="formAddReview" class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-6 w-full max-w-md space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">+ Nova Revisão</h3>
+        <button type="button" data-close="modalAddReview" class="text-xs font-semibold text-slate-400 hover:text-white">Fechar</button>
+      </div>
+      <input id="rvTitle" type="text" required placeholder="Assunto (ex.: LEP — Remição)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="rvDate" type="date" required class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+        <select id="rvStatus" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+          <option value="Programada">Programada</option>
+          <option value="Atrasada">Atrasada</option>
+          <option value="Ignorada">Ignorada</option>
+          <option value="Concluída">Concluída</option>
+        </select>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white">Agendar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Cadastrar Concurso -->
+  <div id="modalAddContest" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <form id="formAddContest" class="animate-modal bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-3xl p-6 w-full max-w-md space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">+ Cadastrar Concurso</h3>
+        <button type="button" data-close="modalAddContest" class="text-xs font-semibold text-slate-400 hover:text-white">Fechar</button>
+      </div>
+      <input id="ctOrgan" type="text" required placeholder="Órgão (ex.: Polícia Civil SE)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      <input id="ctRole" type="text" required placeholder="Cargo(s)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="ctArea" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+          <option value="Policial">Policial</option>
+          <option value="Tribunais">Tribunais</option>
+          <option value="Administrativa">Administrativa</option>
+          <option value="Fiscal">Fiscal</option>
+          <option value="Saúde">Saúde</option>
+          <option value="Educação">Educação</option>
+        </select>
+        <select id="ctScope" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+          <option value="Nacional">Nacional</option>
+          <option value="UF">Estadual (UF)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="ctStatus" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">
+          <option value="Previsto">Previsto</option>
+          <option value="Autorizado">Autorizado</option>
+          <option value="Comissão formada">Comissão formada</option>
+          <option value="Banca definida">Banca definida</option>
+          <option value="Edital aberto">Edital aberto</option>
+        </select>
+        <input id="ctVacancies" type="text" placeholder="Vagas" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="ctSalary" type="text" placeholder="Salário" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+        <input id="ctBoard" type="text" placeholder="Banca" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      </div>
+      <input id="ctDeadline" type="text" placeholder="Previsão / Prazo" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]" />
+      <div class="flex justify-end pt-1">
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#dc2626] hover:bg-[#ef4444] text-white">Cadastrar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-[#181c22] border border-[#c9a227]/60 text-[#f1f3f5] text-xs font-bold shadow-2xl"></div>
+
+  <script>
+    // ===================== ESTADO GLOBAL =====================
+    let allCards = [];
+    let filteredCards = [];
+    let fcIndex = 0;
+    let fcTimerInterval = null;
+    let fcTimerSec = 0;
+    let aiGeneratedPreview = [];
+
+    // Estado das Provas Policiais (Aba Simulado)
+    let activeExam = null;
+    let examMode = 'prova';
+    let isExamReviewing = false;
+    let examCurrentIdx = 0;
+    let examUserAnswers = {};
+    let examTimerInterval = null;
+    let examSecondsElapsed = 0;
+
+    // Demais abas
+    let historyLogs = [];
+    let resolutions = [];
+    let reviews = [];
+    let contests = [];
+    let reviewHistoryMap = {};
+    let statPeriod = 'all';
+    let revActiveStatus = 'Programada';
+
+    let profile = {
+      name: 'Estudante',
+      insta: '@estudante',
+      dailyGoal: 12,
+      avatarTheme: 'red'
+    };
+    let totalCardsReviewed = 0;
+    let bestSimuladoScore = 0;
+    let currentStoryPayload = { title: '', metric: '', caption: '' };
+
+    const CATEGORIES = [
+      'LEP',
+      'Lingua_Inglesa',
+      'Lingua_Espanhola',
+      'Direito_Constitucional',
+      'Direito_Administrativo',
+      'Direito_Penal',
+      'Processo_Penal',
+      'Direitos_Humanos',
+      'Legislacao_Especial',
+      'Informatica_e_TI',
+      'Lingua_Portuguesa',
+      'Raciocinio_Logico',
+      'Contabilidade',
+      'Legislacao_de_Transito'
+    ];
+
+    const CAT_LABELS = {
+      LEP: 'LEP (Execução Penal)',
+      Lingua_Inglesa: 'Língua Inglesa',
+      Lingua_Espanhola: 'Língua Espanhola',
+      Direito_Constitucional: 'Direito Constitucional',
+      Direito_Administrativo: 'Direito Administrativo',
+      Direito_Penal: 'Direito Penal',
+      Processo_Penal: 'Processo Penal',
+      Direitos_Humanos: 'Direitos Humanos',
+      Legislacao_Especial: 'Legislação Especial',
+      Informatica_e_TI: 'Informática e TI',
+      Lingua_Portuguesa: 'Língua Portuguesa',
+      Raciocinio_Logico: 'Raciocínio Lógico',
+      Contabilidade: 'Contabilidade',
+      Legislacao_de_Transito: 'Legislação de Trânsito'
+    };
+
+    // ===================== BASE NATIVA DE FLASHCARDS =====================
+    const BASE_CARDS = [
+      // --- LEP (Lei de Execução Penal) — 12 cards completos ---
+      { category: 'LEP', type: 'Literalidade', front: 'Quais são os dois objetivos da execução penal previstos no art. 1º da LEP?', back: '1) Efetivar as disposições de sentença ou decisão criminal; e 2) Proporcionar condições para a harmônica integração social do condenado e do internado.' },
+      { category: 'LEP', type: 'Diferenciacao', front: 'Qual a diferença entre Permissão de Saída (art. 120) e Saída Temporária (art. 122) na LEP?', back: 'Permissão de Saída: regimes fechado e semiaberto (e preso provisório), mediante escolta, concedida pelo Diretor (falecimento/doença grave de familiar ou tratamento médico). Saída Temporária: apenas regime semiaberto, sem vigilância direta, concedida pelo Juiz.' },
+      { category: 'LEP', type: 'Prazo', front: 'Para obter Saída Temporária (art. 123, LEP), qual é o cumprimento mínimo de pena exigido?', back: '{{c1::1/6}} da pena se o condenado for primário e {{c2::1/4}} se for reincidente (além de comportamento adequado e compatibilidade).' },
+      { category: 'LEP', type: 'Prazo', front: 'Como funciona a remição pelo trabalho e pelo estudo no art. 126 da LEP?', back: 'Trabalho: 1 dia de pena a cada {{c1::3 dias}} trabalhados. Estudo: 1 dia de pena a cada {{c2::12 horas}} de frequência escolar (divididas em no mínimo 3 dias).' },
+      { category: 'LEP', type: 'Prazo', front: 'Qual é o acréscimo na remição pela conclusão de ensino fundamental, médio ou superior (art. 126, § 5º, LEP)?', back: 'Acréscimo de {{c1::1/3}} no tempo a remir, desde que a conclusão seja certificada pelo órgão competente durante o cumprimento da pena.' },
+      { category: 'LEP', type: 'Prazo', front: 'Em caso de falta grave, o juiz pode revogar até quanto dos dias remidos (art. 127, LEP)?', back: 'Até {{c1::1/3}} do tempo remido, recomeçando a contagem a partir da data da infração disciplinar.' },
+      { category: 'LEP', type: 'Conceito', front: 'Quais são os 8 órgãos da execução penal previstos no art. 61 da LEP?', back: '1) Conselho Nacional de Política Criminal e Penitenciária; 2) Juízo da Execução; 3) Ministério Público; 4) Conselho Penitenciário; 5) Departamentos Penitenciários; 6) Patronato; 7) Conselho da Comunidade; 8) Defensoria Pública.' },
+      { category: 'LEP', type: 'Prazo', front: 'Qual é o prazo máximo do Regime Disciplinar Diferenciado (RDD) após o Pacote Anticrime (art. 52, LEP)?', back: 'Até {{c1::2 anos}}, sem prejuízo de repetição da sanção por nova falta grave da mesma espécie.' },
+      { category: 'LEP', type: 'Diferenciacao', front: 'De quem é a competência para aplicar isolamento preventivo e para incluir no RDD (art. 54, LEP)?', back: 'Isolamento preventivo: autoridade administrativa (até 10 dias). Inclusão no RDD: exclusivamente por despacho fundamentado do Juiz competente, ouvido o MP e a defesa.' },
+      { category: 'LEP', type: 'Diferenciacao', front: 'Para quais regimes se destinam Penitenciária, Colônia Agrícola/Industrial e Casa do Albergado?', back: 'Penitenciária: regime fechado. Colônia Agrícola, Industrial ou similar: regime semiaberto. Casa do Albergado: regime aberto e limitação de fim de semana.' },
+      { category: 'LEP', type: 'Prazo', front: 'Qual é a remuneração mínima do trabalho do preso segundo o art. 29 da LEP?', back: 'Não pode ser inferior a {{c1::3/4 do salário mínimo}}.' },
+      { category: 'LEP', type: 'Literalidade', front: 'A quem se aplica a sujeição ao regime disciplinar segundo o art. 44 da LEP?', back: 'Ao condenado à pena privativa de liberdade ou restritiva de direitos, bem como ao preso provisório, submetendo-os às faltas disciplinares previstas em lei.' },
+
+      // --- Língua Inglesa — 7 cards completos ---
+      { category: 'Lingua_Inglesa', type: 'Diferenciacao', front: 'Falso cognato: o que significa "Actually" em inglês?', back: 'Significa "na verdade" / "realmente" (NÃO "atualmente", que é "currently" ou "nowadays").' },
+      { category: 'Lingua_Inglesa', type: 'Diferenciacao', front: 'Falso cognato: o que significa "Pretend" em inglês?', back: 'Significa "fingir" (NÃO "pretender", que é "intend" ou "plan").' },
+      { category: 'Lingua_Inglesa', type: 'Diferenciacao', front: 'Falso cognato: qual a diferença entre "Push" e "Pull"?', back: '"Push" = empurrar. "Pull" = puxar.' },
+      { category: 'Lingua_Inglesa', type: 'Diferenciacao', front: 'Falso cognato: o que significa "Attend" em inglês?', back: 'Significa "participar" / "frequentar" / "comparecer" (NÃO "atender telefone", que é "answer").' },
+      { category: 'Lingua_Inglesa', type: 'Conceito', front: 'Qual o valor semântico dos conectivos "However", "Nevertheless" e "Although"?', back: 'Contraste / Oposição / Concessão: "However" (entretanto), "Nevertheless" (contudo), "Although" (embora).' },
+      { category: 'Lingua_Inglesa', type: 'Conceito', front: 'Qual o valor semântico dos conectivos "Therefore", "Thus" e "Hence"?', back: 'Conclusão / Consequência: "portanto", "logo", "por conseguinte".' },
+      { category: 'Lingua_Inglesa', type: 'Diferenciacao', front: 'Modal Verbs: qual a diferença entre "Must" e "Should"?', back: '"Must": obrigação forte, dever legal ou dedução lógica. "Should": conselho, recomendação ou dever moral mais suave.' },
+
+      // --- Língua Espanhola — 6 cards completos ---
+      { category: 'Lingua_Espanhola', type: 'Diferenciacao', front: 'Heterosemântico: o que significa "Rato" em espanhol?', back: 'Significa "momento" / "instante" (NÃO o animal, que é "ratón").' },
+      { category: 'Lingua_Espanhola', type: 'Diferenciacao', front: 'Heterosemântico: o que significa "Embarazada" em espanhol?', back: 'Significa "grávida" (NÃO envergonhada, que é "avergonzada").' },
+      { category: 'Lingua_Espanhola', type: 'Diferenciacao', front: 'Heterosemântico: o que significa "Exquisito" em espanhol?', back: 'Significa "delicioso" / "requintado" / "primoroso" (NÃO estranho, que é "raro").' },
+      { category: 'Lingua_Espanhola', type: 'Diferenciacao', front: 'Heterosemântico: o que significa "Apellido" em espanhol?', back: 'Significa "sobrenome" (NÃO apelido carinhoso, que é "apodo").' },
+      { category: 'Lingua_Espanhola', type: 'Diferenciacao', front: 'Qual a diferença entre "Todavía" e "Sin embargo" em espanhol?', back: '"Todavía" = ainda (tempo). "Sin embargo" = no entanto / contudo (oposição).' },
+      { category: 'Lingua_Espanhola', type: 'Conceito', front: 'O que expressam os conectivos "Sin embargo" e "No obstante" em espanhol?', back: 'Adversidade / Oposição (equivalentes a "porém", "no entanto", "contudo").' },
+
+      // --- Direito Constitucional ---
+      { category: 'Direito_Constitucional', type: 'Literalidade', front: 'Quais são as exceções à inviolabilidade domiciliar no art. 5º, XI, da CF/88?', back: 'Flagrante delito, desastre, prestar socorro (a qualquer hora) ou determinação judicial (somente durante o dia).' },
+      { category: 'Direito_Constitucional', type: 'Diferenciacao', front: 'Segundo o art. 144 da CF/88, qual a diferença entre Polícia Militar e Polícia Civil?', back: 'PM: polícia ostensiva e preservação da ordem pública. PC: polícia judiciária e apuração de infrações penais (exceto militares).' },
+      { category: 'Direito_Constitucional', type: 'Literalidade', front: 'Qual remédio constitucional protege direito líquido e certo não amparado por HC ou HD?', back: 'Mandado de Segurança (CF/88, art. 5º, LXIX).' },
+      { category: 'Direito_Constitucional', type: 'Literalidade', front: 'Quais são os cargos privativos de brasileiro nato (art. 12, § 3º, CF)?', back: 'Presidente e Vice; Presidente da Câmara e do Senado; Ministro do STF; carreira diplomática; oficial das Forças Armadas; Ministro da Defesa.' },
+
+      // --- Direito Administrativo ---
+      { category: 'Direito_Administrativo', type: 'Conceito', front: 'Quais são os 5 princípios expressos do art. 37, caput, da CF/88?', back: 'LIMPE: Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.' },
+      { category: 'Direito_Administrativo', type: 'Conceito', front: 'Quais são os 5 elementos do ato administrativo (CO-FI-FO-MO-OB)?', back: 'Competência, Finalidade, Forma, Motivo e Objeto.' },
+      { category: 'Direito_Administrativo', type: 'Diferenciacao', front: 'Qual a diferença entre Anulação e Revogação do ato administrativo?', back: 'Anulação: ato ilegal, ex tunc (Administração ou Judiciário). Revogação: ato legal por mérito, ex nunc (só a Administração).' },
+      { category: 'Direito_Administrativo', type: 'Prazo', front: 'Prazo decadencial para a Administração anular atos favoráveis ao administrado (Lei 9.784/99)?', back: '{{c1::5 anos}}, salvo má-fé comprovada (art. 54).' },
+
+      // --- Direito Penal ---
+      { category: 'Direito_Penal', type: 'Conceito', front: 'Quais as 4 excludentes de ilicitude do art. 23 do Código Penal?', back: 'Estado de necessidade, legítima defesa, estrito cumprimento de dever legal e exercício regular de direito.' },
+      { category: 'Direito_Penal', type: 'Diferenciacao', front: 'Diferença entre concussão (art. 316) e corrupção passiva (art. 317)?', back: 'Concussão: EXIGIR vantagem indevida. Corrupção passiva: SOLICITAR, receber ou aceitar promessa.' },
+      { category: 'Direito_Penal', type: 'Prazo', front: 'Qual a redução de pena no arrependimento posterior (art. 16, CP)?', back: '{{c1::1/3 a 2/3}} nos crimes sem violência ou grave ameaça, reparado o dano antes do recebimento da denúncia/queixa.' },
+
+      // --- Processo Penal ---
+      { category: 'Processo_Penal', type: 'Prazo', front: 'Em regra (CPP, art. 10), qual o prazo para conclusão do inquérito policial?', back: '{{c1::10 dias}} se preso e {{c2::30 dias}} se solto.' },
+      { category: 'Processo_Penal', type: 'Prazo', front: 'Prazo da revisão periódica da prisão preventiva (art. 316, parágrafo único, CPP)?', back: 'A cada {{c1::90 dias}}, mediante decisão fundamentada.' },
+      { category: 'Processo_Penal', type: 'Literalidade', front: 'O que garante a Súmula Vinculante 14 do STF?', back: 'Direito do defensor de acesso amplo aos elementos de prova já documentados em procedimento investigatório relativos ao exercício da defesa.' },
+
+      // --- Direitos Humanos ---
+      { category: 'Direitos_Humanos', type: 'Prazo', front: 'Tratados de Direitos Humanos aprovados em {{c1::2 turnos}}, por {{c2::3/5}} dos votos em cada Casa, equivalem a {{c3::emendas constitucionais}} (art. 5º, § 3º, CF).', back: '2 turnos / 3/5 / emendas constitucionais. Sem esse rito, têm status supralegal.' },
+      { category: 'Direitos_Humanos', type: 'Literalidade', front: 'No Pacto de San José da Costa Rica, qual a única exceção à proibição de prisão civil por dívida?', back: 'Inadimplemento de obrigação alimentar. A prisão do depositário infiel é ilícita (SV 25/STF).' },
+
+      // --- Legislação Especial ---
+      { category: 'Legislacao_Especial', type: 'Literalidade', front: 'Na Lei de Abuso de Autoridade (Lei 13.869/2019), basta o dolo genérico?', back: 'Não! Exige dolo específico (prejudicar, beneficiar ou mero capricho) e não admite modalidade culposa.' },
+      { category: 'Legislacao_Especial', type: 'Prazo', front: 'Qual a pena para a tortura-omissão (Lei 9.455/97, art. 1º, § 2º)?', back: 'Detenção de {{c1::1 a 4 anos}}. É a única modalidade de tortura com detenção.' },
+
+      // --- Informática e TI ---
+      { category: 'Informatica_e_TI', type: 'Diferenciacao', front: 'Qual a diferença entre Vírus e Worm (verme)?', back: 'Vírus precisa de arquivo hospedeiro e ação do usuário. Worm é autônomo e se propaga sozinho pela rede.' },
+      { category: 'Informatica_e_TI', type: 'Diferenciacao', front: 'Qual a diferença entre IDS e IPS?', back: 'IDS monitora e alerta (passivo). IPS monitora, alerta e bloqueia ativamente em tempo real.' },
+
+      // --- Língua Portuguesa ---
+      { category: 'Lingua_Portuguesa', type: 'Conceito', front: 'Qual o macete seguro para crase antes de nomes de lugares?', back: '"Vou a, volto DA: crase há. Vou a, volto DE: crase pra quê?"' },
+      { category: 'Lingua_Portuguesa', type: 'Diferenciacao', front: 'Como diferenciar o "se" partícula apassivadora de índice de indeterminação?', back: 'Apassivadora: VTD/VTDI (verbo concorda com sujeito). Indeterminação: VTI/VI/VL (verbo no singular).' },
+
+      // --- Raciocínio Lógico ---
+      { category: 'Raciocinio_Logico', type: 'Conceito', front: 'Como negar a condicional P → Q?', back: 'Regra do MANÉ: Mantém a primeira E Nega a segunda (P ∧ ¬Q).' },
+      { category: 'Raciocinio_Logico', type: 'Literalidade', front: 'Quando a condicional P → Q é FALSA?', back: 'Unicamente quando P é Verdadeira e Q é Falsa (Vera Fischer é Falsa).' },
+
+      // --- Contabilidade ---
+      { category: 'Contabilidade', type: 'Conceito', front: 'Qual é a equação fundamental da Contabilidade?', back: 'Ativo = Passivo + Patrimônio Líquido.' },
+      { category: 'Contabilidade', type: 'Diferenciacao', front: 'Diferença entre Regime de Competência e Regime de Caixa?', back: 'Competência: fato gerador. Caixa: efetiva entrada/saída de dinheiro.' },
+
+      // --- Legislação de Trânsito ---
+      { category: 'Legislacao_de_Transito', type: 'Prazo', front: 'Qual a validade da CNH para condutores com menos de 50 anos (CTB, art. 147)?', back: '{{c1::10 anos}} (<50 anos); 5 anos (50 a 69 anos); 3 anos (70 anos ou mais).' },
+      { category: 'Legislacao_de_Transito', type: 'Prazo', front: 'Velocidades máximas urbanas sem sinalização (CTB)?', back: 'Trânsito rápido {{c1::80 km/h}}, arterial {{c2::60 km/h}}, coletora {{c3::40 km/h}}, local {{c4::30 km/h}}.' }
+    ];
+
+    // ===================== BANCO DE PROVAS POLICIAIS =====================
+    const EXAMS = [
+      {
+        id: 'pm',
+        sigla: 'PM',
+        title: 'Polícia Militar (Soldado PM)',
+        board: 'Padrão Múltipla Escolha (A–E) • Estilo IBFC / VUNESP / AOCP',
+        durationMin: 40,
+        color: '#dc2626',
+        questions: [
+          { discipline: 'Língua Portuguesa', category: 'Lingua_Portuguesa', format: 'MC', text: 'Assinale a alternativa em que o emprego do acento grave (crase) está CORRETO:', options: [{ key: 'A', text: 'O policial entregou o relatório à um superior.' }, { key: 'B', text: 'A viatura dirigiu-se à delegacia mais próxima.' }, { key: 'C', text: 'Os candidatos começaram à estudar cedo.' }, { key: 'D', text: 'Faremos a ronda à pé pelo centro.' }, { key: 'E', text: 'O comando referiu-se à todos os batalhões.' }], answer: 'B', comment: 'Gabarito B. "Dirigiu-se a" (preposição) + "a delegacia" (artigo feminino) = "à delegacia".' },
+          { discipline: 'Raciocínio Lógico', category: 'Raciocinio_Logico', format: 'MC', text: 'Qual é a negação lógica da proposição "Se o suspeito corre, então a guarnição aborda"?', options: [{ key: 'A', text: 'Se o suspeito não corre, então a guarnição não aborda.' }, { key: 'B', text: 'O suspeito não corre e a guarnição não aborda.' }, { key: 'C', text: 'O suspeito corre e a guarnição não aborda.' }, { key: 'D', text: 'O suspeito não corre ou a guarnição aborda.' }, { key: 'E', text: 'Se a guarnição aborda, então o suspeito corre.' }], answer: 'C', comment: 'Gabarito C. Regra do MANÉ: P ∧ ¬Q.' },
+          { discipline: 'Direito Constitucional', category: 'Direito_Constitucional', format: 'MC', text: 'Nos termos do art. 144 da CF/88, cabe às Polícias Militares:', options: [{ key: 'A', text: 'A polícia judiciária da União.' }, { key: 'B', text: 'O patrulhamento ostensivo das rodovias federais.' }, { key: 'C', text: 'A polícia ostensiva e a preservação da ordem pública.' }, { key: 'D', text: 'A segurança dos estabelecimentos penais.' }, { key: 'E', text: 'A apuração exclusiva das infrações penais civis.' }], answer: 'C', comment: 'Gabarito C. Art. 144, § 5º, CF/88.' },
+          { discipline: 'Direito Administrativo', category: 'Direito_Administrativo', format: 'MC', text: 'São atributos do poder de polícia administrativa, exceto:', options: [{ key: 'A', text: 'Discricionariedade.' }, { key: 'B', text: 'Autoexecutoriedade.' }, { key: 'C', text: 'Coercibilidade.' }, { key: 'D', text: 'Impossibilidade absoluta de limitação legal.' }, { key: 'E', text: 'Ação preventiva em favor do interesse público.' }], answer: 'D', comment: 'Gabarito D. Atributos clássicos: DAC.' },
+          { discipline: 'Direito Penal', category: 'Direito_Penal', format: 'MC', text: 'De acordo com o art. 23 do Código Penal, NÃO é causa de exclusão da ilicitude:', options: [{ key: 'A', text: 'Estado de necessidade.' }, { key: 'B', text: 'Legítima defesa.' }, { key: 'C', text: 'Estrito cumprimento de dever legal.' }, { key: 'D', text: 'Exercício regular de direito.' }, { key: 'E', text: 'Arrependimento posterior.' }], answer: 'E', comment: 'Gabarito E. Arrependimento posterior (art. 16, CP) é causa de diminuição de pena.' },
+          { discipline: 'Direito Penal Militar', category: 'Direito_Penal', format: 'MC', text: 'O militar que se ausenta, sem licença, da unidade em que deve servir, por mais de 8 dias, pratica:', options: [{ key: 'A', text: 'Motim.' }, { key: 'B', text: 'Deserção.' }, { key: 'C', text: 'Insubordinação.' }, { key: 'D', text: 'Prevaricação.' }, { key: 'E', text: 'Abandono de posto.' }], answer: 'B', comment: 'Gabarito B. Art. 187 do CPM.' },
+          { discipline: 'Direitos Humanos', category: 'Direitos_Humanos', format: 'MC', text: 'Os tratados de direitos humanos aprovados em 2 turnos, por 3/5 dos votos em cada Casa do Congresso, equivalem a:', options: [{ key: 'A', text: 'Leis ordinárias.' }, { key: 'B', text: 'Leis complementares.' }, { key: 'C', text: 'Emendas constitucionais.' }, { key: 'D', text: 'Decretos legislativos.' }, { key: 'E', text: 'Medidas provisórias.' }], answer: 'C', comment: 'Gabarito C. Art. 5º, § 3º, CF/88.' },
+          { discipline: 'Informática', category: 'Informatica_e_TI', format: 'MC', text: 'Qual tipo de malware é autônomo e se propaga pela rede sem arquivo hospedeiro?', options: [{ key: 'A', text: 'Vírus.' }, { key: 'B', text: 'Worm.' }, { key: 'C', text: 'Trojan.' }, { key: 'D', text: 'Spyware.' }, { key: 'E', text: 'Keylogger.' }], answer: 'B', comment: 'Gabarito B. O worm não precisa de hospedeiro.' }
+        ]
+      },
+      {
+        id: 'pc',
+        sigla: 'PC',
+        title: 'Polícia Civil (Agente / Escrivão)',
+        board: 'Padrão Múltipla Escolha (A–E) • Estilo FGV / Cebraspe / VUNESP',
+        durationMin: 45,
+        color: '#c9a227',
+        questions: [
+          { discipline: 'Língua Portuguesa', category: 'Lingua_Portuguesa', format: 'MC', text: 'Na oração "Vendem-se equipamentos táticos", a palavra "se" classifica-se como:', options: [{ key: 'A', text: 'Índice de indeterminação do sujeito.' }, { key: 'B', text: 'Conjunção integrante.' }, { key: 'C', text: 'Partícula apassivadora.' }, { key: 'D', text: 'Conjunção condicional.' }, { key: 'E', text: 'Pronome reflexivo.' }], answer: 'C', comment: 'Gabarito C. Com VTD ("vender"), o "se" é partícula apassivadora.' },
+          { discipline: 'Direito Penal', category: 'Direito_Penal', format: 'MC', text: 'Exigir vantagem indevida em razão da função pública caracteriza o crime de:', options: [{ key: 'A', text: 'Corrupção passiva.' }, { key: 'B', text: 'Peculato.' }, { key: 'C', text: 'Prevaricação.' }, { key: 'D', text: 'Concussão.' }, { key: 'E', text: 'Advocacia administrativa.' }], answer: 'D', comment: 'Gabarito D. Núcleo "exigir" = concussão (art. 316, CP).' },
+          { discipline: 'Processo Penal', category: 'Processo_Penal', format: 'MC', text: 'Em regra (art. 10 do CPP), o prazo para conclusão do inquérito policial é de:', options: [{ key: 'A', text: '5 dias preso / 15 dias solto.' }, { key: 'B', text: '10 dias preso / 30 dias solto.' }, { key: 'C', text: '15 dias preso / 30 dias solto.' }, { key: 'D', text: '30 dias preso / 90 dias solto.' }, { key: 'E', text: '10 dias preso / 60 dias solto.' }], answer: 'B', comment: 'Gabarito B. 10 dias preso, 30 dias solto.' },
+          { discipline: 'Legislação Penal Especial', category: 'Legislacao_Especial', format: 'MC', text: 'Na Lei de Abuso de Autoridade (Lei 13.869/2019), a punição exige:', options: [{ key: 'A', text: 'Apenas culpa grave.' }, { key: 'B', text: 'Dolo genérico ou culpa.' }, { key: 'C', text: 'Dolo específico de prejudicar, beneficiar ou agir por mero capricho.' }, { key: 'D', text: 'Responsabilidade objetiva do agente.' }, { key: 'E', text: 'Divergência na interpretação da lei.' }], answer: 'C', comment: 'Gabarito C. Art. 1º, § 1º, da Lei 13.869/2019.' },
+          { discipline: 'Direito Constitucional', category: 'Direito_Constitucional', format: 'MC', text: 'A direção das Polícias Civis compete a:', options: [{ key: 'A', text: 'Oficiais da reserva.' }, { key: 'B', text: 'Delegados de polícia de carreira.' }, { key: 'C', text: 'Juízes de direito.' }, { key: 'D', text: 'Promotores de justiça.' }, { key: 'E', text: 'Servidores comissionados.' }], answer: 'B', comment: 'Gabarito B. Art. 144, § 4º, CF/88.' },
+          { discipline: 'Direito Administrativo', category: 'Direito_Administrativo', format: 'MC', text: 'O ato de retirar um ato administrativo ilegal com efeitos ex tunc chama-se:', options: [{ key: 'A', text: 'Revogação.' }, { key: 'B', text: 'Anulação.' }, { key: 'C', text: 'Convalidação.' }, { key: 'D', text: 'Cassação.' }, { key: 'E', text: 'Caducidade.' }], answer: 'B', comment: 'Gabarito B. Anulação desfaz ato ilegal retroativamente (ex tunc).' },
+          { discipline: 'Informática', category: 'Informatica_e_TI', format: 'MC', text: 'No SQL, qual comando apaga apenas os registros mantendo a estrutura da tabela?', options: [{ key: 'A', text: 'DROP TABLE' }, { key: 'B', text: 'ALTER TABLE' }, { key: 'C', text: 'TRUNCATE TABLE' }, { key: 'D', text: 'CREATE TABLE' }, { key: 'E', text: 'RENAME TABLE' }], answer: 'C', comment: 'Gabarito C. TRUNCATE esvazia linhas mantendo a estrutura.' },
+          { discipline: 'Contabilidade', category: 'Contabilidade', format: 'MC', text: 'A equação fundamental da Contabilidade é:', options: [{ key: 'A', text: 'Ativo = Passivo - Patrimônio Líquido.' }, { key: 'B', text: 'Ativo = Passivo + Patrimônio Líquido.' }, { key: 'C', text: 'Passivo = Ativo + Receitas.' }, { key: 'D', text: 'PL = Ativo + Passivo.' }, { key: 'E', text: 'Receita = Despesa + Ativo.' }], answer: 'B', comment: 'Gabarito B. Ativo = Passivo + PL.' }
+        ]
+      },
+      {
+        id: 'pf',
+        sigla: 'PF',
+        title: 'Polícia Federal (Agente / Escrivão)',
+        board: 'Padrão Cebraspe • Certo / Errado',
+        durationMin: 40,
+        color: '#38bdf8',
+        questions: [
+          { discipline: 'Língua Portuguesa', category: 'Lingua_Portuguesa', format: 'CE', text: 'Nas comunicações oficiais, o fecho "Respeitosamente," é empregado para autoridades superiores e "Atenciosamente," para mesma hierarquia ou inferiores.', answer: 'C', comment: 'CERTO. Manual de Redação da Presidência da República.' },
+          { discipline: 'Direito Constitucional', category: 'Direito_Constitucional', format: 'CE', text: 'Compete à Polícia Federal exercer, com exclusividade, as funções de polícia judiciária da União.', answer: 'C', comment: 'CERTO. Art. 144, § 1º, IV, CF/88.' },
+          { discipline: 'Direito Administrativo', category: 'Direito_Administrativo', format: 'CE', text: 'Na responsabilidade civil objetiva do Estado, a vítima pode ajuizar a ação diretamente contra o agente público.', answer: 'E', comment: 'ERRADO. STF (RE 1.027.633): ação contra o Estado, com regresso contra o agente.' },
+          { discipline: 'Direito Penal', category: 'Direito_Penal', format: 'CE', text: 'A importação de mercadoria proibida caracteriza o crime de descaminho.', answer: 'E', comment: 'ERRADO. Mercadoria proibida é CONTRABANDO (art. 334-A, CP).' },
+          { discipline: 'Processo Penal', category: 'Processo_Penal', format: 'CE', text: 'Conforme a Súmula Vinculante 14, o defensor tem acesso amplo aos elementos de prova já documentados.', answer: 'C', comment: 'CERTO. Ressalvadas diligências em andamento.' },
+          { discipline: 'Informática e TI', category: 'Informatica_e_TI', format: 'CE', text: 'Um sistema IDS bloqueia ativamente pacotes maliciosos em tempo real na rede.', answer: 'E', comment: 'ERRADO. IDS apenas detecta/alerta (passivo). Quem bloqueia é o IPS.' },
+          { discipline: 'Contabilidade', category: 'Contabilidade', format: 'CE', text: 'No regime de competência, receitas e despesas são reconhecidas pelo fato gerador.', answer: 'C', comment: 'CERTO. Independente do recebimento ou pagamento.' },
+          { discipline: 'Estatística', category: 'Contabilidade', format: 'CE', text: 'Em conjuntos com outliers extremos, a média aritmética é mais robusta que a mediana.', answer: 'E', comment: 'ERRADO. A mediana é muito menos sensível a outliers.' }
+        ]
+      },
+      {
+        id: 'prf',
+        sigla: 'PRF',
+        title: 'Polícia Rodoviária Federal',
+        board: 'Padrão Cebraspe • Certo / Errado',
+        durationMin: 40,
+        color: '#f59e0b',
+        questions: [
+          { discipline: 'CTB', category: 'Legislacao_de_Transito', format: 'CE', text: 'Na hierarquia da sinalização do CTB, as ordens do agente prevalecem sobre o semáforo.', answer: 'C', comment: 'CERTO. Art. 89 do CTB.' },
+          { discipline: 'CTB', category: 'Legislacao_de_Transito', format: 'CE', text: 'Em via urbana coletora sem sinalização, a velocidade máxima é de 40 km/h.', answer: 'C', comment: 'CERTO. Trânsito rápido 80, arterial 60, coletora 40, local 30.' },
+          { discipline: 'Física', category: 'Raciocinio_Logico', format: 'CE', text: 'No MRUV, a aceleração permanece constante e diferente de zero.', answer: 'C', comment: 'CERTO. A velocidade varia linearmente no tempo.' },
+          { discipline: 'Língua Portuguesa', category: 'Lingua_Portuguesa', format: 'CE', text: 'Substituir "embora" por "visto que" mantém a relação de concessão.', answer: 'E', comment: 'ERRADO. "Embora" = concessão; "visto que" = causa.' },
+          { discipline: 'Raciocínio Lógico', category: 'Raciocinio_Logico', format: 'CE', text: 'A condicional "P → Q" é falsa apenas quando P é verdadeira e Q é falsa.', answer: 'C', comment: 'CERTO. V → F = F.' },
+          { discipline: 'Direito Constitucional', category: 'Direito_Constitucional', format: 'CE', text: 'A polícia pode ingressar em casa por ordem judicial a qualquer hora do dia ou da noite.', answer: 'E', comment: 'ERRADO. Ordem judicial somente durante o DIA (art. 5º, XI, CF/88).' },
+          { discipline: 'Direito Penal', category: 'Direito_Penal', format: 'CE', text: 'A desistência voluntária impede que o agente responda pela tentativa.', answer: 'C', comment: 'CERTO. Art. 15 do CP (responde só pelos atos já praticados).' },
+          { discipline: 'Direitos Humanos', category: 'Direitos_Humanos', format: 'CE', text: 'A prática do racismo e a tortura são crimes imprescritíveis segundo a CF/88.', answer: 'E', comment: 'ERRADO. Apenas racismo e ação de grupos armados são imprescritíveis.' }
+        ]
+      },
+      {
+        id: 'gcm',
+        sigla: 'GCM',
+        title: 'Guarda Civil Municipal',
+        board: 'Padrão Múltipla Escolha (A–E) • Estilo Instituto AOCP / IBAM',
+        durationMin: 35,
+        color: '#10b981',
+        questions: [
+          { discipline: 'Língua Portuguesa', category: 'Lingua_Portuguesa', format: 'MC', text: 'Assinale a alternativa em que a colocação pronominal está CORRETA:', options: [{ key: 'A', text: 'Me empreste o rádio comunicador.' }, { key: 'B', text: 'Não se esqueça do procedimento operacional.' }, { key: 'C', text: 'Entregarei-lhe o relatório se me-pedirem.' }, { key: 'D', text: 'Ninguém viu-o na praça.' }, { key: 'E', text: 'Se apresente ao comando às 7h.' }], answer: 'B', comment: 'Gabarito B. "Não" atrai próclise.' },
+          { discipline: 'Lei 13.022/2014', category: 'Legislacao_Especial', format: 'MC', text: 'São princípios mínimos de atuação das Guardas Municipais, EXCETO:', options: [{ key: 'A', text: 'Proteção dos direitos humanos fundamentais.' }, { key: 'B', text: 'Preservação da vida.' }, { key: 'C', text: 'Patrulhamento preventivo.' }, { key: 'D', text: 'Uso ilimitado da força em qualquer abordagem.' }, { key: 'E', text: 'Compromisso com a evolução social da comunidade.' }], answer: 'D', comment: 'Gabarito D. A lei prevê o uso PROGRESSIVO da força.' },
+          { discipline: 'Direito Constitucional', category: 'Direito_Constitucional', format: 'MC', text: 'Segundo o art. 144, § 8º, da CF/88, as guardas municipais destinam-se à proteção de:', options: [{ key: 'A', text: 'Fronteiras federais.' }, { key: 'B', text: 'Rodovias federais.' }, { key: 'C', text: 'Seus bens, serviços e instalações.' }, { key: 'D', text: 'Presídios federais.' }, { key: 'E', text: 'Crimes militares.' }], answer: 'C', comment: 'Gabarito C. Literalidade do art. 144, § 8º, CF/88.' },
+          { discipline: 'Direito Administrativo', category: 'Direito_Administrativo', format: 'MC', text: 'Quais são os 5 princípios expressos do art. 37 da CF/88?', options: [{ key: 'A', text: 'Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.' }, { key: 'B', text: 'Supremacia, Razoabilidade, Proporcionalidade, Sigilo e Efetividade.' }, { key: 'C', text: 'Hierarquia, Disciplina, Legalidade, Sigilo e Celeridade.' }, { key: 'D', text: 'Autotutela, Motivação, Moralidade, Sigilo e Eficácia.' }, { key: 'E', text: 'Liberdade, Igualdade, Moralidade, Publicidade e Economia.' }], answer: 'A', comment: 'Gabarito A. LIMPE.' },
+          { discipline: 'Direito Penal', category: 'Direito_Penal', format: 'MC', text: 'Opor-se à execução de ato legal mediante violência ou ameaça a funcionário competente configura:', options: [{ key: 'A', text: 'Desobediência.' }, { key: 'B', text: 'Desacato.' }, { key: 'C', text: 'Resistência.' }, { key: 'D', text: 'Prevaricação.' }, { key: 'E', text: 'Corrupção ativa.' }], answer: 'C', comment: 'Gabarito C. Art. 329 do CP.' },
+          { discipline: 'CTB', category: 'Legislacao_de_Transito', format: 'MC', text: 'Para efeitos do CTB, são consideradas vias terrestres:', options: [{ key: 'A', text: 'Apenas rodovias federais.' }, { key: 'B', text: 'Somente ruas sem semáforo.' }, { key: 'C', text: 'Ruas, avenidas, estradas, rodovias e praias abertas à circulação.' }, { key: 'D', text: 'Exclusivamente estradas rurais.' }, { key: 'E', text: 'Apenas ciclovias municipais.' }], answer: 'C', comment: 'Gabarito C. Art. 2º, parágrafo único, CTB.' },
+          { discipline: 'Informática', category: 'Informatica_e_TI', format: 'MC', text: 'Os 3 pilares clássicos da tríade CID na segurança da informação são:', options: [{ key: 'A', text: 'Confidencialidade, Integridade e Disponibilidade.' }, { key: 'B', text: 'Criptografia, Internet e Dados.' }, { key: 'C', text: 'Controle, Identidade e Domínio.' }, { key: 'D', text: 'Conectividade, Informação e Disco.' }, { key: 'E', text: 'Cache, IP e DNS.' }], answer: 'A', comment: 'Gabarito A. CID.' }
+        ]
+      }
+    ];
+
+    const RANKS = [
+      { id: 1, name: 'Soldado', code: 'SD', min: 0 },
+      { id: 2, name: 'Cabo', code: 'CB', min: 150 },
+      { id: 3, name: '3º Sargento', code: '3º SGT', min: 350 },
+      { id: 4, name: '2º Sargento', code: '2º SGT', min: 600 },
+      { id: 5, name: '1º Sargento', code: '1º SGT', min: 900 },
+      { id: 6, name: 'Subtenente', code: 'ST', min: 1300 },
+      { id: 7, name: 'Aspirante', code: 'ASP', min: 1800 },
+      { id: 8, name: '2º Tenente', code: '2º TEN', min: 2400 },
+      { id: 9, name: '1º Tenente', code: '1º TEN', min: 3100 },
+      { id: 10, name: 'Capitão', code: 'CAP', min: 3900 },
+      { id: 11, name: 'Major', code: 'MAJ', min: 4800 },
+      { id: 12, name: 'Tenente-Coronel', code: 'TC', min: 5800 },
+      { id: 13, name: 'Coronel', code: 'CEL', min: 6900 },
+      { id: 14, name: 'General de Brigada', code: 'GEN BDA', min: 8000 },
+      { id: 15, name: 'General de Divisão', code: 'GEN DIV', min: 9200 },
+      { id: 16, name: 'General de Exército', code: 'GEN EX', min: 10400 },
+      { id: 17, name: 'Marechal', code: 'MAR', min: 11500 }
+    ];
+
+    const AVATAR_THEMES = [
+      { id: 'red', label: 'Sangue', bg: 'rgba(220,38,38,0.18)', border: '#dc2626', accent: '#ef4444' },
+      { id: 'amber', label: 'Ouro', bg: 'rgba(201,162,39,0.20)', border: '#c9a227', accent: '#e5c158' },
+      { id: 'slate', label: 'Prata', bg: 'rgba(226,232,240,0.14)', border: '#94a3b8', accent: '#e2e8f0' },
+      { id: 'emerald', label: 'Tático', bg: 'rgba(34,197,94,0.16)', border: '#16a34a', accent: '#22c55e' },
+      { id: 'indigo', label: 'Noturno', bg: 'rgba(99,102,241,0.18)', border: '#6366f1', accent: '#818cf8' },
+      { id: 'sky', label: 'Aço', bg: 'rgba(56,189,248,0.16)', border: '#0284c7', accent: '#38bdf8' }
+    ];
+
+    const DEFAULT_CONTESTS = [
+      { id: 1, organ: 'Polícia Federal (Exemplo)', role: 'Agente, Escrivão e Perito', area: 'Policial', scope: 'Nacional', status: 'Previsto', vacancies: '1.000+', salary: 'R$ 13.900+', board: 'A definir', deadline: '2026/2027', fav: false },
+      { id: 2, organ: 'Tribunal Regional Federal (Exemplo)', role: 'Técnico e Analista Judiciário', area: 'Tribunais', scope: 'Nacional', status: 'Comissão formada', vacancies: 'CR + Imediatas', salary: 'R$ 9.052+', board: 'A definir', deadline: 'Previsto 2027', fav: false },
+      { id: 3, organ: 'Receita Federal (Exemplo)', role: 'Auditor e Analista Tributário', area: 'Fiscal', scope: 'Nacional', status: 'Autorizado', vacancies: '300+', salary: 'R$ 22.921', board: 'A definir', deadline: 'Em breve', fav: false }
+    ];
+
+    // ===================== HELPERS =====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__cvToastTimer);
+      window.__cvToastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'nav-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#dc2626] text-white transition'
+          : 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#9aa3b2] hover:text-slate-900 dark:hover:text-white transition';
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#dc2626] text-white'
+          : 'nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#12151a] text-slate-600 dark:text-[#9aa3b2]';
+      });
+
+      if (tab === 'simulado' && !activeExam) renderExamsHome();
+      if (tab === 'estatisticas') renderStats();
+      if (tab === 'historico') renderHistory();
+      if (tab === 'revisoes') renderReviews();
+      if (tab === 'radar') renderRadar();
+      if (tab === 'perfil') renderProfile();
+    }
+
+    function formatCloze(text) {
+      return String(text || '').replace(/\{\{c\d+::([^}]+)\}\}/g, (_, ans) => {
+        const safe = ans.replace(/'/g, '&#39;');
+        return `<span class="cloze-blank" onclick="event.stopPropagation(); this.className='cloze-revealed'; this.textContent='${safe}';">[ ... ]</span>`;
+      });
+    }
+
+    function normKey(category, front) {
+      return `${String(category || '').trim().toLowerCase()}||${String(front || '').trim().toLowerCase().replace(/\s+/g, ' ')}`;
+    }
+
+    // ===================== PERSISTÊNCIA UNIFICADA (cv_) =====================
+    function saveState() {
+      const customCards = allCards.filter(c => c._source === 'custom' || c._source === 'ai');
+      localStorage.setItem('cv_custom_cards', JSON.stringify(customCards));
+      localStorage.setItem('cv_review_history', JSON.stringify(reviewHistoryMap));
+      localStorage.setItem('cv_history', JSON.stringify(historyLogs));
+      localStorage.setItem('cv_resolutions', JSON.stringify(resolutions));
+      localStorage.setItem('cv_reviews', JSON.stringify(reviews));
+      localStorage.setItem('cv_contests', JSON.stringify(contests));
+      localStorage.setItem('cv_profile', JSON.stringify(profile));
+      localStorage.setItem('cv_cards_seen', String(totalCardsReviewed));
+      localStorage.setItem('cv_best_sim', String(bestSimuladoScore));
+    }
+
+    function loadState() {
+      const custom = JSON.parse(localStorage.getItem('cv_custom_cards') || '[]').map(c => ({
+        ...c,
+        _id: c._id || ('cust_' + Math.random().toString(36).slice(2, 9)),
+        _source: c._source || 'custom'
+      }));
+      custom.forEach(c => ensureCategoryExists(c.category));
+      allCards = [
+        ...BASE_CARDS.map((c, idx) => ({ ...c, _id: 'nat_' + idx, _source: 'native' })),
+        ...custom
+      ];
+      reviewHistoryMap = JSON.parse(localStorage.getItem('cv_review_history') || '{}');
+      historyLogs = JSON.parse(localStorage.getItem('cv_history') || '[]');
+      resolutions = JSON.parse(localStorage.getItem('cv_resolutions') || '[]');
+      reviews = JSON.parse(localStorage.getItem('cv_reviews') || '[]');
+      contests = JSON.parse(localStorage.getItem('cv_contests') || 'null') || [...DEFAULT_CONTESTS];
+      profile = Object.assign(profile, JSON.parse(localStorage.getItem('cv_profile') || '{}'));
+      totalCardsReviewed = parseInt(localStorage.getItem('cv_cards_seen') || '0', 10);
+      bestSimuladoScore = parseInt(localStorage.getItem('cv_best_sim') || '0', 10);
+    }
+
+    function ensureCategoryExists(rawName) {
+      if (!rawName) return 'Geral';
+      const key = String(rawName).trim().replace(/\s+/g, '_');
+      if (!CATEGORIES.includes(key)) {
+        CATEGORIES.push(key);
+        CAT_LABELS[key] = String(rawName).trim().replace(/_/g, ' ');
+      }
+      return key;
+    }
+
+    function refreshCategorySelects() {
+      const ids = ['fcCategoryFilter', 'histCategoryFilter', 'ncCategory', 'stCategory', 'aiCategory'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        const hasAll = ['fcCategoryFilter', 'histCategoryFilter'].includes(id);
+        el.innerHTML = hasAll
+          ? `<option value="ALL">${id === 'fcCategoryFilter' ? `Todas as categorias (${CATEGORIES.length})` : 'Todas as matérias'}</option>`
+          : '';
+        CATEGORIES.forEach(c => {
+          el.insertAdjacentHTML('beforeend', `<option value="${c}">${CAT_LABELS[c] || c}</option>`);
+        });
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      });
+    }
+
+    // ===================== PATENTES E AVATAR =====================
+    function getAvatarTheme() {
+      return AVATAR_THEMES.find(t => t.id === profile.avatarTheme) || AVATAR_THEMES[0];
+    }
+
+    function getRankByCards(count) {
+      let current = RANKS[0];
+      let next = null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (count >= RANKS[i].min) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      return { current, next };
+    }
+
+    function getRankSvg(rank, color = '#ef4444') {
+      const id = rank ? rank.id : 1;
+      const chevrons = Math.min(3, Math.max(1, id <= 3 ? id : (id % 3) + 1));
+      let bars = '';
+      for (let i = 0; i < chevrons; i++) {
+        const y = 26 + i * 8;
+        bars += `<path d="M18 ${y} L32 ${y - 6} L46 ${y}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full">
+        <path d="M32 6L52 14v18c0 13-8.5 22-20 26C20.5 54 12 45 12 32V14L32 6z" fill="#0b0d10" stroke="${color}" stroke-width="3"/>
+        ${bars}
+        <text x="32" y="50" text-anchor="middle" fill="#f1f3f5" font-size="8" font-weight="900">${rank ? rank.code : 'SD'}</text>
+      </svg>`;
+    }
+
+    function updateHeaderRank() {
+      const { current } = getRankByCards(totalCardsReviewed);
+      const theme = getAvatarTheme();
+      const icon = document.getElementById('headerRankIcon');
+      if (icon) { icon.style.background = theme.bg; icon.innerHTML = getRankSvg(current, theme.accent); }
+      document.getElementById('headerRankName').textContent = current.name;
+      document.getElementById('headerRankCards').textContent = `${totalCardsReviewed} cards`;
+    }
+
+    function incrementCardsSeen(amount = 1) {
+      const before = getRankByCards(totalCardsReviewed).current;
+      totalCardsReviewed += amount;
+      const after = getRankByCards(totalCardsReviewed).current;
+      saveState();
+      updateHeaderRank();
+      const lbl = document.getElementById('fcTotalSeenLabel');
+      if (lbl) lbl.innerHTML = `Total vistos na carreira: <strong class="text-[#c9a227]">${totalCardsReviewed}</strong>`;
+      if (after.id > before.id) showPromotionModal(after);
+    }
+
+    // ===================== ABA 1: FLASHCARDS =====================
+    function applyFcFilters() {
+      const cat = document.getElementById('fcCategoryFilter').value;
+      const type = document.getElementById('fcTypeFilter').value;
+      const src = document.getElementById('fcSourceFilter').value;
+      const q = document.getElementById('fcSearch').value.trim().toLowerCase();
+      filteredCards = allCards.filter(c =>
+        (cat === 'ALL' || c.category === cat) &&
+        (type === 'ALL' || c.type === type) &&
+        (src === 'ALL' || (src === 'native' ? c._source === 'native' : c._source !== 'native')) &&
+        (!q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q))
+      );
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      document.getElementById('flashcardInner').classList.remove('is-flipped');
+      const customCount = allCards.filter(c => c._source !== 'native').length;
+      document.getElementById('fcLibraryStats').textContent = `${allCards.length} cards · ${CATEGORIES.length} categorias${customCount ? ` (+${customCount} seus)` : ''}`;
+
+      // Banner Meta 25/12 (auto-oculta quando >= 1000)
+      const GOAL_TOTAL = 1000;
+      const banner = document.getElementById('goalBanner');
+      if (banner) {
+        if (allCards.length >= GOAL_TOTAL) {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden');
+          const pctGoal = Math.min(100, Math.round((allCards.length / GOAL_TOTAL) * 100));
+          document.getElementById('goalCardCount').textContent = allCards.length;
+          document.getElementById('goalCardPct').textContent = `${pctGoal}%`;
+          document.getElementById('goalCardBar').style.width = `${pctGoal}%`;
+          const target = new Date('2026-12-25T23:59:59');
+          const diffDays = Math.max(0, Math.ceil((target - new Date()) / 86400000));
+          document.getElementById('goalCountdown').textContent = diffDays === 0 ? 'Hoje é o dia!' : `${diffDays} ${diffDays === 1 ? 'dia restante' : 'dias restantes'}`;
+        }
+      }
+
+      if (!filteredCards.length) {
+        document.getElementById('fcCounter').textContent = '0 / 0';
+        document.getElementById('fcFrontText').textContent = 'Nenhum card encontrado para este filtro.';
+        document.getElementById('fcBackText').textContent = '';
+        document.getElementById('fcSourceBadge').classList.add('hidden');
+        document.getElementById('btnDeleteCustomCard').classList.add('hidden');
+        return;
+      }
+      const c = filteredCards[fcIndex];
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${filteredCards.length}`;
+      document.getElementById('fcProgressBar').style.width = `${Math.round(((fcIndex + 1) / filteredCards.length) * 100)}%`;
+      document.getElementById('fcFrontCategory').textContent = CAT_LABELS[c.category] || c.category;
+      document.getElementById('fcBackCategory').textContent = CAT_LABELS[c.category] || c.category;
+      document.getElementById('fcFrontType').textContent = c.type;
+      document.getElementById('fcFrontText').innerHTML = formatCloze(c.front);
+      document.getElementById('fcBackText').textContent = c.back;
+      document.getElementById('fcTotalSeenLabel').innerHTML = `Total vistos na carreira: <strong class="text-[#c9a227]">${totalCardsReviewed}</strong>`;
+
+      const isCustom = c._source !== 'native';
+      const badge = document.getElementById('fcSourceBadge');
+      const delBtn = document.getElementById('btnDeleteCustomCard');
+      badge.classList.toggle('hidden', !isCustom);
+      delBtn.classList.toggle('hidden', !isCustom);
+      if (isCustom) badge.textContent = c._source === 'ai' ? 'IA' : 'Personalizado';
+    }
+
+    function flipCard() {
+      if (!filteredCards.length) return;
+      const c = filteredCards[fcIndex];
+      const key = normKey(c.category, c.front);
+      reviewHistoryMap[key] = (reviewHistoryMap[key] || 0) + 1;
+      saveState();
+      document.getElementById('flashcardInner').classList.toggle('is-flipped');
+    }
+
+    function nextCard() {
+      if (!filteredCards.length) return;
+      fcIndex = (fcIndex + 1) % filteredCards.length;
+      incrementCardsSeen(1);
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (!filteredCards.length) return;
+      fcIndex = (fcIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    window.deleteCurrentCustomCard = () => {
+      if (!filteredCards.length) return;
+      const c = filteredCards[fcIndex];
+      if (!c || c._source === 'native') return;
+      allCards = allCards.filter(x => x._id !== c._id);
+      saveState();
+      applyFcFilters();
+      showToast('Card personalizado removido!');
+    };
+
+    function exportToAnki() {
+      const clean = s => String(s).replace(/;/g, ',').replace(/\r?\n/g, ' ').trim();
+      const content = allCards.map(c => `${clean(c.front)};${clean(c.back)};${c.category} ${c.type}`).join('\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'caveirinha_flashcards.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${allCards.length} cards exportados para Anki (.txt)!`);
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        app: 'Caveirinha',
+        exportedAt: new Date().toISOString(),
+        totalCards: allCards.length,
+        categories: CATEGORIES,
+        cards: allCards,
+        customCards: allCards.filter(c => c._source !== 'native'),
+        review_history: reviewHistoryMap,
+        profile,
+        totalCardsReviewed,
+        resolutions,
+        historyLogs,
+        reviews,
+        contests
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'caveirinha_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function importJsonOffline(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const incomingCards = Array.isArray(data) ? data : (data.cards || data.customCards || []);
+          const existingKeys = new Set(allCards.map(c => normKey(c.category, c.front)));
+          let added = 0;
+
+          incomingCards.forEach((c, idx) => {
+            const front = c.front || c.pergunta || c.frente || '';
+            const back = c.back || c.resposta || c.verso || '';
+            const category = ensureCategoryExists(c.category || c.disciplina || 'Geral');
+            const type = c.type || c.tipo || 'Conceito';
+            if (!front || !back) return;
+            const k = normKey(category, front);
+            if (!existingKeys.has(k)) {
+              existingKeys.add(k);
+              allCards.push({ _id: 'impj_' + Date.now() + '_' + idx, _source: 'custom', category, type, front, back });
+              added++;
+            }
+          });
+
+          // Mesclar review_history preservando o maior valor
+          if (data.review_history && typeof data.review_history === 'object') {
+            Object.entries(data.review_history).forEach(([k, v]) => {
+              reviewHistoryMap[k] = Math.max(reviewHistoryMap[k] || 0, Number(v) || 0);
+            });
+          }
+
+          saveState();
+          refreshCategorySelects();
+          applyFcFilters();
+          showToast(`Merge concluído: +${added} novo(s) card(s) adicionado(s)!`);
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // ===================== ABA 2: PROVAS POLICIAIS (SIMULADO) =====================
+    function renderExamsHome() {
+      const grid = document.getElementById('examsGrid');
+      grid.innerHTML = EXAMS.map(ex => {
+        const discs = Array.from(new Set(ex.questions.map(q => q.discipline)));
+        return `
+          <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/60 rounded-3xl p-5 flex flex-col justify-between gap-4 transition-all shadow-lg">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-xl text-xs font-black text-white" style="background:${ex.color}">${ex.sigla}</span>
+                <span class="text-[11px] font-bold text-[#c9a227]">${ex.questions.length} questões • ${ex.durationMin} min</span>
+              </div>
+              <h3 class="text-base font-black">${ex.title}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">${ex.board}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${discs.map(d => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33]">${d}</span>`).join('')}
+              </div>
+            </div>
+            <button onclick="startExam('${ex.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-[#dc2626] hover:bg-[#ef4444] text-white transition">
+              Iniciar Prova ${ex.sigla} →
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function goExamHome() {
+      clearInterval(examTimerInterval);
+      activeExam = null;
+      document.getElementById('examViewHome').classList.remove('hidden');
+      document.getElementById('examViewActive').classList.add('hidden');
+      document.getElementById('examViewResult').classList.add('hidden');
+      document.getElementById('headerExamTimerWrap').classList.add('hidden');
+      renderExamsHome();
+    }
+
+    function startExam(examId) {
+      activeExam = EXAMS.find(e => e.id === examId);
+      if (!activeExam) return;
+      examMode = document.querySelector('input[name="examMode"]:checked').value;
+      isExamReviewing = false;
+      examCurrentIdx = 0;
+      examUserAnswers = {};
+      examSecondsElapsed = 0;
+
+      document.getElementById('examViewHome').classList.add('hidden');
+      document.getElementById('examViewResult').classList.add('hidden');
+      document.getElementById('examViewActive').classList.remove('hidden');
+      document.getElementById('headerExamTimerWrap').classList.remove('hidden');
+
+      document.getElementById('activeExamTitle').textContent = activeExam.title;
+      document.getElementById('activeExamBoard').textContent = activeExam.board;
+      document.getElementById('activeExamModeBadge').textContent = examMode === 'prova' ? 'Modo Prova' : 'Modo Treino';
+
+      clearInterval(examTimerInterval);
+      updateExamTimerDisplay();
+      examTimerInterval = setInterval(() => {
+        examSecondsElapsed++;
+        updateExamTimerDisplay();
+      }, 1000);
+
+      renderExamQuestion();
+      renderAnswerSheet();
+    }
+
+    function updateExamTimerDisplay() {
+      const m = String(Math.floor(examSecondsElapsed / 60)).padStart(2, '0');
+      const s = String(examSecondsElapsed % 60).padStart(2, '0');
+      document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function renderExamQuestion() {
+      const q = activeExam.questions[examCurrentIdx];
+      document.getElementById('qNumberBadge').textContent = `Q${String(examCurrentIdx + 1).padStart(2, '0')}`;
+      document.getElementById('qDisciplineBadge').textContent = q.discipline;
+      document.getElementById('qFormatBadge').textContent = q.format === 'CE' ? 'Certo / Errado' : 'Múltipla Escolha (A–E)';
+      document.getElementById('qText').textContent = q.text;
+
+      const boxCE = document.getElementById('optsCE');
+      const boxMC = document.getElementById('optsMC');
+      boxCE.classList.toggle('hidden', q.format !== 'CE');
+      boxMC.classList.toggle('hidden', q.format !== 'MC');
+
+      const chosen = examUserAnswers[examCurrentIdx];
+      const showFeedback = (examMode === 'treino' && chosen) || isExamReviewing;
+
+      if (q.format === 'CE') {
+        boxCE.querySelectorAll('.opt-btn').forEach(btn => {
+          const opt = btn.dataset.opt;
+          const isSelected = chosen === opt;
+          let cls = 'opt-btn py-3.5 rounded-2xl text-sm font-black border transition ';
+          if (showFeedback) {
+            if (opt === q.answer) cls += 'bg-emerald-600/25 border-emerald-500 text-emerald-400';
+            else if (isSelected) cls += 'bg-red-600/25 border-red-500 text-red-400';
+            else cls += 'bg-slate-100 dark:bg-[#181c22] border-slate-200 dark:border-[#262b33] opacity-60';
+          } else {
+            cls += isSelected
+              ? 'bg-[#dc2626]/20 border-[#dc2626] text-[#dc2626] dark:text-white'
+              : 'bg-slate-100 dark:bg-[#181c22] border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/60';
+          }
+          btn.className = cls;
+        });
+      }
+
+      if (q.format === 'MC') {
+        boxMC.innerHTML = q.options.map(o => {
+          const isSelected = chosen === o.key;
+          let cls = 'w-full text-left px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border transition flex items-start gap-2.5 ';
+          if (showFeedback) {
+            if (o.key === q.answer) cls += 'bg-emerald-600/20 border-emerald-500 text-emerald-700 dark:text-emerald-200';
+            else if (isSelected) cls += 'bg-red-600/20 border-red-500 text-red-700 dark:text-red-200';
+            else cls += 'bg-slate-100 dark:bg-[#181c22] border-slate-200 dark:border-[#262b33] opacity-65';
+          } else {
+            cls += isSelected
+              ? 'bg-[#dc2626]/20 border-[#dc2626] text-[#dc2626] dark:text-white'
+              : 'bg-slate-100 dark:bg-[#181c22] border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/60';
+          }
+          return `
+            <button onclick="selectExamOption('${o.key}')" class="${cls}">
+              <span class="w-6 h-6 shrink-0 rounded-lg bg-black/10 dark:bg-[#07080a]/70 text-[#c9a227] font-black flex items-center justify-center text-xs">${o.key}</span>
+              <span class="leading-snug">${o.text}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const fb = document.getElementById('examFeedbackBox');
+      if (showFeedback) {
+        const isRight = chosen === q.answer;
+        fb.classList.remove('hidden');
+        fb.className = isRight
+          ? 'rounded-2xl p-4 border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 space-y-1.5'
+          : 'rounded-2xl p-4 border border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-200 space-y-1.5';
+        document.getElementById('examFeedbackTitle').textContent = !chosen
+          ? `Questão em branco • Gabarito: ${q.answer}`
+          : (isRight ? `✓ Resposta Correta! (${q.answer})` : `✗ Incorreta • Gabarito: ${q.answer}`);
+        document.getElementById('examFeedbackComment').textContent = q.comment;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btnExamNext').classList.toggle('hidden', examCurrentIdx === activeExam.questions.length - 1);
+      renderAnswerSheet();
+    }
+
+    function renderAnswerSheet() {
+      const container = document.getElementById('sheetDisciplines');
+      const total = activeExam.questions.length;
+      const answered = Object.keys(examUserAnswers).length;
+      document.getElementById('sheetProgress').textContent = `${answered} / ${total}`;
+
+      const groups = {};
+      activeExam.questions.forEach((q, idx) => {
+        if (!groups[q.discipline]) groups[q.discipline] = [];
+        groups[q.discipline].push({ idx, q });
+      });
+
+      container.innerHTML = Object.entries(groups).map(([disc, items]) => `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-[#9aa3b2] uppercase tracking-wide">${disc}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${items.map(({ idx, q }) => {
+              const ans = examUserAnswers[idx];
+              const isCurr = idx === examCurrentIdx;
+              let cls = 'w-9 h-9 rounded-xl text-xs font-black border transition ';
+              if (isExamReviewing) {
+                cls += ans === q.answer ? 'bg-emerald-600/25 border-emerald-500 text-emerald-400' : 'bg-red-600/25 border-red-500 text-red-400';
+              } else if (ans) {
+                cls += 'bg-[#c9a227]/20 border-[#c9a227] text-[#c9a227]';
+              } else {
+                cls += 'bg-slate-100 dark:bg-[#181c22] border-slate-200 dark:border-[#262b33] hover:border-[#dc2626]/60';
+              }
+              if (isCurr) cls += ' ring-2 ring-[#dc2626]';
+              return `<button onclick="jumpToExamQ(${idx})" class="${cls}">${idx + 1}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectExamOption(opt) {
+      if (isExamReviewing) return;
+      const firstTime = !examUserAnswers[examCurrentIdx];
+      examUserAnswers[examCurrentIdx] = opt;
+      // Loga em resolutions imediatamente no Modo Treino
+      if (examMode === 'treino' && firstTime) {
+        const q = activeExam.questions[examCurrentIdx];
+        resolutions.push({ date: new Date().toISOString(), category: q.category || q.discipline, correct: opt === q.answer });
+        saveState();
+      }
+      renderExamQuestion();
+    }
+
+    function clearCurrentAnswer() {
+      if (isExamReviewing) return;
+      delete examUserAnswers[examCurrentIdx];
+      renderExamQuestion();
+    }
+
+    function jumpToExamQ(idx) { examCurrentIdx = idx; renderExamQuestion(); }
+    function prevExamQuestion() { if (examCurrentIdx > 0) { examCurrentIdx--; renderExamQuestion(); } }
+    function nextExamQuestion() { if (examCurrentIdx < activeExam.questions.length - 1) { examCurrentIdx++; renderExamQuestion(); } }
+
+    function finishExam() {
+      clearInterval(examTimerInterval);
+      const total = activeExam.questions.length;
+      let correct = 0, wrong = 0, blank = 0;
+      const byDisc = {};
+
+      activeExam.questions.forEach((q, idx) => {
+        if (!byDisc[q.discipline]) byDisc[q.discipline] = { total: 0, correct: 0 };
+        byDisc[q.discipline].total++;
+        const ans = examUserAnswers[idx];
+        if (!ans) blank++;
+        else {
+          const isRight = ans === q.answer;
+          if (isRight) { correct++; byDisc[q.discipline].correct++; }
+          else wrong++;
+          // No Modo Prova, registra todas as respondidas ao entregar
+          if (examMode === 'prova') {
+            resolutions.push({ date: new Date().toISOString(), category: q.category || q.discipline, correct: isRight });
+          }
+        }
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      if (pct > bestSimuladoScore) bestSimuladoScore = pct;
+      saveState();
+
+      document.getElementById('examViewActive').classList.add('hidden');
+      document.getElementById('examViewResult').classList.remove('hidden');
+      document.getElementById('resExamName').textContent = `${activeExam.title} • Finalizada`;
+      document.getElementById('resScorePct').textContent = `${pct}%`;
+      document.getElementById('resSummaryLine').textContent = `${correct} acerto(s) • ${wrong} erro(s) • ${blank} em branco (de ${total} questões)`;
+
+      document.getElementById('resDisciplineBreakdown').innerHTML = Object.entries(byDisc).map(([disc, d]) => {
+        const dpct = Math.round((d.correct / d.total) * 100);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>${disc}</span>
+              <span class="${dpct >= 60 ? 'text-emerald-500' : 'text-red-500'}">${d.correct}/${d.total} (${dpct}%)</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-300 dark:bg-[#07080a] overflow-hidden">
+              <div class="h-full ${dpct >= 60 ? 'bg-emerald-500' : 'bg-[#dc2626]'}" style="width:${dpct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reviewExam() {
+      isExamReviewing = true;
+      examCurrentIdx = 0;
+      document.getElementById('examViewResult').classList.add('hidden');
+      document.getElementById('examViewActive').classList.remove('hidden');
+      renderExamQuestion();
+    }
+
+    function exportExamsJson() {
+      const blob = new Blob([JSON.stringify(EXAMS, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'provas_caveirinha.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON das provas exportado!');
+    }
+
+    // ===================== ABA 3: ESTATÍSTICAS =====================
+    function getFilteredResolutions() {
+      const now = Date.now();
+      return resolutions.filter(r => {
+        if (statPeriod === 'all') return true;
+        const t = new Date(r.date).getTime();
+        if (statPeriod === 'today') return new Date(r.date).toDateString() === new Date().toDateString();
+        if (statPeriod === '7d') return (now - t) <= 7 * 86400000;
+        if (statPeriod === '30d') return (now - t) <= 30 * 86400000;
+        return true;
+      });
+    }
+
+    function renderStats() {
+      document.querySelectorAll('.stat-period-btn').forEach(b => {
+        const active = b.dataset.period === statPeriod;
+        b.className = active
+          ? 'stat-period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#dc2626] text-white'
+          : 'stat-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-[#9aa3b2]';
+      });
+      const list = getFilteredResolutions();
+      const total = list.length;
+      const correct = list.filter(x => x.correct).length;
+      const wrong = total - correct;
+      const mins = historyLogs.reduce((s, h) => s + (h.minutes || 0), 0);
+      const days = new Set(historyLogs.map(h => h.date.slice(0, 10))).size;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiCorrect').textContent = correct;
+      document.getElementById('kpiWrong').textContent = wrong;
+      document.getElementById('kpiTime').textContent = mins >= 60 ? `${Math.floor(mins/60)}h ${mins%60}m` : `${mins}min`;
+      document.getElementById('kpiStreak').textContent = `${days} ${days === 1 ? 'dia' : 'dias'}`;
+
+      const pct = total ? (correct / total) : 0;
+      const circ = 2 * Math.PI * 70;
+      const dash = pct * circ;
+      document.getElementById('donutChart').innerHTML = `
+        <circle cx="100" cy="100" r="70" fill="none" stroke="${total ? '#dc2626' : '#262b33'}" stroke-width="22"/>
+        ${total ? `<circle cx="100" cy="100" r="70" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="${dash} ${circ}" transform="rotate(-90 100 100)"/>` : ''}
+        <text x="100" y="106" text-anchor="middle" fill="currentColor" font-size="26" font-weight="900">${total ? Math.round(pct*100) : 0}%</text>
+      `;
+
+      const byDay = {};
+      list.forEach(r => { const d = r.date.slice(5, 10); byDay[d] = (byDay[d] || 0) + 1; });
+      const labels = Object.keys(byDay).slice(-7);
+      const vals = labels.map(k => byDay[k]);
+      const lineSvg = document.getElementById('lineChart');
+      if (!vals.length) {
+        lineSvg.innerHTML = `<text x="210" y="95" text-anchor="middle" fill="#9aa3b2" font-size="13">Resolva provas na aba Simulado para ver a evolução</text>`;
+      } else {
+        const max = Math.max(...vals, 1);
+        const pts = vals.map((v, i) => {
+          const x = labels.length === 1 ? 210 : 30 + (i * 360) / (labels.length - 1);
+          const y = 145 - (v / max) * 110;
+          return `${x},${y}`;
+        });
+        lineSvg.innerHTML = `
+          <polyline fill="none" stroke="#c9a227" stroke-width="3" points="${pts.join(' ')}"/>
+          ${vals.map((v, i) => {
+            const [x, y] = pts[i].split(',');
+            return `<circle cx="${x}" cy="${y}" r="4.5" fill="#dc2626"/><text x="${x}" y="168" text-anchor="middle" fill="#9aa3b2" font-size="10">${labels[i]}</text>`;
+          }).join('')}
+        `;
+      }
+
+      const errMap = {};
+      list.filter(r => !r.correct).forEach(r => { errMap[r.category] = (errMap[r.category] || 0) + 1; });
+      const ranked = Object.entries(errMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById('weaknessList').innerHTML = ranked.length
+        ? ranked.map(([cat, cnt]) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-[#181c22]"><span>${CAT_LABELS[cat] || cat}</span><span class="font-bold text-red-500">${cnt} erro(s)</span></div>`).join('')
+        : '<p class="text-slate-400 dark:text-[#9aa3b2]">Nenhum erro registrado neste período.</p>';
+    }
+
+    // ===================== ABA 4: HISTÓRICO =====================
+    function renderHistory() {
+      const cat = document.getElementById('histCategoryFilter').value;
+      const list = historyLogs.filter(h => cat === 'ALL' || h.category === cat);
+      const box = document.getElementById('historyList');
+      if (!list.length) {
+        box.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 dark:text-[#9aa3b2] bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl">Nenhum estudo registrado ainda.</div>';
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33]">
+          <div>
+            <div class="text-xs font-bold">${h.type} • <span class="text-red-500">${CAT_LABELS[h.category] || h.category}</span></div>
+            <div class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">${new Date(h.date).toLocaleDateString('pt-BR')} • ${h.minutes} min ${h.note ? '• ' + h.note : ''}</div>
+          </div>
+          <button onclick="removeHistory(${h.id})" class="text-xs text-red-500 font-semibold hover:underline">Remover</button>
+        </div>
+      `).join('');
+    }
+    window.removeHistory = (id) => { historyLogs = historyLogs.filter(h => h.id !== id); saveState(); renderHistory(); };
+
+    // ===================== ABA 5: REVISÕES =====================
+    function renderReviews() {
+      document.querySelectorAll('.rev-tab').forEach(b => {
+        const active = b.dataset.rstatus === revActiveStatus;
+        b.className = active
+          ? 'rev-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#dc2626] text-white'
+          : 'rev-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-[#9aa3b2]';
+      });
+      const list = reviews.filter(r => r.status === revActiveStatus);
+      const box = document.getElementById('reviewsList');
+      if (!list.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 dark:text-[#9aa3b2] bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl">Nenhuma revisão com status "${revActiveStatus}".</div>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33]">
+          <div>
+            <div class="text-xs font-bold">${r.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">${r.date} • ${r.status}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setReviewStatus(${r.id}, 'Concluída')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/15 text-emerald-500 hover:bg-emerald-600 hover:text-white transition">Concluir</button>
+            <button onclick="removeReview(${r.id})" class="text-xs text-red-500 font-semibold hover:underline">Remover</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.setReviewStatus = (id, status) => { const r = reviews.find(x => x.id === id); if (r) { r.status = status; saveState(); renderReviews(); } };
+    window.removeReview = (id) => { reviews = reviews.filter(x => x.id !== id); saveState(); renderReviews(); };
+
+    // ===================== ABA 6: RADAR =====================
+    function renderRadar() {
+      const area = document.getElementById('radarAreaFilter').value;
+      const scope = document.getElementById('radarScopeFilter').value;
+      const status = document.getElementById('radarStatusFilter').value;
+      const favOnly = document.getElementById('radarFavOnly').checked;
+
+      const list = contests.filter(c =>
+        (area === 'ALL' || c.area === area) &&
+        (scope === 'ALL' || c.scope === scope) &&
+        (status === 'ALL' || c.status === status) &&
+        (!favOnly || c.fav)
+      );
+      const grid = document.getElementById('radarGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full p-8 text-center text-xs text-slate-400 dark:text-[#9aa3b2] bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl">Nenhum concurso encontrado.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(c => `
+        <div class="bg-white dark:bg-[#12151a] border border-slate-200 dark:border-[#262b33] rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600/15 text-red-500 border border-red-600/30">${c.status}</span>
+              <button onclick="toggleContestFav(${c.id})" class="text-sm ${c.fav ? 'text-[#c9a227]' : 'text-slate-500'}" title="Acompanhar">★</button>
+            </div>
+            <h3 class="text-sm font-black">${c.organ}</h3>
+            <p class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">${c.role}</p>
+          </div>
+          <div class="text-[11px] space-y-0.5 border-t border-slate-200 dark:border-[#262b33] pt-2 text-slate-500 dark:text-[#9aa3b2]">
+            <div>Área: <strong class="text-slate-900 dark:text-white">${c.area}</strong> • ${c.scope}</div>
+            <div>Vagas: <strong class="text-slate-900 dark:text-white">${c.vacancies}</strong> • Salário: <strong class="text-emerald-500">${c.salary}</strong></div>
+            <div>Banca: ${c.board} • Previsão: ${c.deadline}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.toggleContestFav = (id) => { const c = contests.find(x => x.id === id); if (c) { c.fav = !c.fav; saveState(); renderRadar(); } };
+
+    // ===================== ABA 7: PERFIL & STORY =====================
+    function renderProfile() {
+      const { current, next } = getRankByCards(totalCardsReviewed);
+      const theme = getAvatarTheme();
+      const avatarBox = document.getElementById('profileAvatarBox');
+      avatarBox.style.background = theme.bg;
+      avatarBox.style.borderColor = theme.border;
+      avatarBox.innerHTML = getRankSvg(current, theme.accent);
+
+      document.getElementById('profileDisplayName').textContent = profile.name;
+      document.getElementById('profileDisplayInsta').textContent = profile.insta;
+      document.getElementById('profileRankTitle').textContent = `${current.name} (${current.code})`;
+      document.getElementById('inputProfileName').value = profile.name;
+      document.getElementById('inputProfileInsta').value = profile.insta;
+      document.getElementById('inputDailyGoal').value = profile.dailyGoal;
+
+      if (next) {
+        const span = next.min - current.min;
+        const done = totalCardsReviewed - current.min;
+        const pct = Math.min(100, Math.round((done / span) * 100));
+        const rem = Math.max(0, next.min - totalCardsReviewed);
+        const days = Math.ceil(rem / Math.max(1, profile.dailyGoal || 12));
+        document.getElementById('profileProgressBar').style.width = `${pct}%`;
+        document.getElementById('profileProgressLabel').textContent = `${totalCardsReviewed} / ${next.min} cards (${next.name})`;
+        document.getElementById('profileDaysEst').textContent = `~${days} dia(s)`;
+      } else {
+        document.getElementById('profileProgressBar').style.width = '100%';
+        document.getElementById('profileProgressLabel').textContent = `${totalCardsReviewed} cards • Patente Máxima!`;
+        document.getElementById('profileDaysEst').textContent = 'MARECHAL';
+      }
+
+      document.getElementById('avatarThemePicker').innerHTML = AVATAR_THEMES.map(t => `
+        <button onclick="setAvatarTheme('${t.id}')" title="${t.label}" class="w-7 h-7 rounded-full border-2 transition ${profile.avatarTheme === t.id ? 'scale-110 ring-2 ring-white/40' : 'opacity-75'}" style="background:${t.bg}; border-color:${t.border};"></button>
+      `).join('');
+
+      document.getElementById('ranksGrid').innerHTML = RANKS.map(r => {
+        const unlocked = totalCardsReviewed >= r.min;
+        return `
+          <div class="p-2.5 rounded-2xl border text-center ${unlocked ? 'bg-slate-100 dark:bg-[#181c22] border-[#c9a227]/50' : 'bg-slate-50/40 dark:bg-[#0b0d10] border-slate-200 dark:border-[#262b33] opacity-55'}">
+            <div class="w-10 h-10 mx-auto mb-1">${getRankSvg(r, unlocked ? theme.accent : '#64748b')}</div>
+            <div class="text-[11px] font-bold leading-tight">${r.name}</div>
+            <div class="text-[9px] text-slate-500 dark:text-[#9aa3b2]">${r.min} cards ${unlocked ? '✓' : '🔒'}</div>
+          </div>
+        `;
+      }).join('');
+
+      const achs = [
+        { title: 'Primeira Missão', desc: 'Ver ao menos 1 flashcard', ok: totalCardsReviewed >= 1, metric: `${totalCardsReviewed} cards` },
+        { title: 'Cabo da Revisão', desc: 'Alcançar 150 flashcards vistos', ok: totalCardsReviewed >= 150, metric: `${totalCardsReviewed}/150` },
+        { title: 'Atirador de Elite', desc: 'Atingir 80%+ em uma prova', ok: bestSimuladoScore >= 80, metric: `Recorde: ${bestSimuladoScore}%` },
+        { title: 'Disciplina de Aço', desc: 'Registrar 3 ou mais sessões no histórico', ok: historyLogs.length >= 3, metric: `${historyLogs.length} sessões` }
+      ];
+      document.getElementById('achievementsGrid').innerHTML = achs.map(a => `
+        <div class="p-4 rounded-2xl border ${a.ok ? 'border-[#c9a227]/50 bg-[#c9a227]/10' : 'border-slate-200 dark:border-[#262b33] opacity-60'} flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black">${a.ok ? '🏅 ' : '🔒 '}${a.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-[#9aa3b2]">${a.desc}</div>
+          </div>
+          ${a.ok ? `<button onclick="openStoryModal('${a.title}','${a.metric}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#dc2626] text-white">Story</button>` : ''}
+        </div>
+      `).join('');
+    }
+    window.setAvatarTheme = (id) => { profile.avatarTheme = id; saveState(); updateHeaderRank(); renderProfile(); };
+
+    function showPromotionModal(rank) {
+      const theme = getAvatarTheme();
+      const box = document.getElementById('promoAvatarBox');
+      box.style.background = theme.bg;
+      box.style.borderColor = theme.border;
+      box.innerHTML = getRankSvg(rank, theme.accent);
+      document.getElementById('promoRankTitle').textContent = `${rank.name} (${rank.code})`;
+      document.getElementById('promoSubtitle').textContent = `Você atingiu ${rank.min} flashcards vistos na sua jornada Caveirinha!`;
+      openModal('modalPromotion');
+    }
+
+    window.openStoryModal = (title, metric, overrideRank = null) => {
+      const rank = overrideRank || getRankByCards(totalCardsReviewed).current;
+      currentStoryPayload = {
+        title,
+        metric,
+        caption: `Nova marca no Caveirinha: ${title} (${metric}) — Patente: ${rank.name} (${rank.code})! #caveirinha #concursos #policial`
+      };
+      drawStoryCanvas(title, metric, rank);
+      openModal('modalStory');
+    };
+
+    function drawStoryCanvas(title, metric, rank) {
+      const canvas = document.getElementById('storyCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const theme = getAvatarTheme();
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#07080a');
+      grad.addColorStop(0.55, '#12151a');
+      grad.addColorStop(1, '#0b0d10');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(220,38,38,0.55)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      ctx.fillStyle = '#f1f3f5';
+      ctx.font = 'bold 30px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CAVEIRINHA', W / 2, 108);
+
+      ctx.fillStyle = theme.bg;
+      ctx.beginPath();
+      ctx.arc(W / 2, 275, 86, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, W / 2 - 58, 275 - 58, 116, 116);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(getRankSvg(rank, theme.accent));
+
+      ctx.fillStyle = '#f1f3f5';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText(profile.name || 'Estudante', W / 2, 415);
+      ctx.fillStyle = '#c9a227';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText(`${rank.name.toUpperCase()} (${rank.code})`, W / 2, 455);
+      ctx.fillStyle = '#9aa3b2';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(profile.insta || '@estudante', W / 2, 488);
+
+      ctx.fillStyle = 'rgba(201,162,39,0.14)';
+      ctx.fillRect(60, 540, W - 120, 190);
+      ctx.strokeStyle = 'rgba(201,162,39,0.65)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(60, 540, W - 120, 190);
+
+      ctx.fillStyle = '#c9a227';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText('EVOLUÇÃO TÁTICA', W / 2, 590);
+      ctx.fillStyle = '#f1f3f5';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText(title, W / 2, 646);
+      ctx.fillStyle = '#ef4444';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText(metric, W / 2, 694);
+
+      ctx.fillStyle = '#9aa3b2';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText('Estudo Tático • Provas Policiais', W / 2, 835);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText('@caveirinha.app', W / 2, 875);
+    }
+
+    // ===================== MODAL EXPANDIR (IA / LOTE / MANUAL) =====================
+    function switchLibMode(mode) {
+      document.getElementById('libModeAI').classList.toggle('hidden', mode !== 'ai');
+      document.getElementById('libModeImport').classList.toggle('hidden', mode !== 'import');
+      document.getElementById('formNewCard').classList.toggle('hidden', mode !== 'manual');
+      document.querySelectorAll('.lib-mode-btn').forEach(b => {
+        const active = b.dataset.libmode === mode;
+        b.className = active
+          ? 'lib-mode-btn py-2 rounded-lg text-xs font-bold bg-[#dc2626] text-white transition'
+          : 'lib-mode-btn py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#9aa3b2] transition';
+      });
+    }
+
+    async function generateFlashcardsWithAI() {
+      const topic = document.getElementById('aiTopicInput').value.trim();
+      if (!topic) { showToast('Digite um tema ou trecho de estudo!'); return; }
+      const newCatRaw = document.getElementById('aiNewCategory').value.trim();
+      const cat = newCatRaw ? ensureCategoryExists(newCatRaw) : document.getElementById('aiCategory').value;
+      const format = document.getElementById('aiFormat').value;
+      const count = parseInt(document.getElementById('aiCount').value, 10) || 5;
+
+      const btn = document.getElementById('btnGenerateAI');
+      const loading = document.getElementById('aiLoading');
+      btn.disabled = true;
+      loading.classList.remove('hidden');
+
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const prompt = `Gere exatamente ${count} flashcards objetivos de alto rendimento em português sobre: "${topic}". Categoria: ${CAT_LABELS[cat] || cat}. Formato: ${format}.`;
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: { front: { type: 'STRING' }, back: { type: 'STRING' }, type: { type: 'STRING' } },
+                  required: ['front', 'back', 'type']
+                }
+              }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('Falha na API');
+        const data = await res.json();
+        const items = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+        aiGeneratedPreview = items.map((it, idx) => ({
+          id: 'ai_' + Date.now() + '_' + idx,
+          category: cat,
+          type: ['Conceito', 'Literalidade', 'Diferenciacao', 'Prazo', 'Cloze'].includes(it.type) ? it.type : 'Conceito',
+          front: it.front,
+          back: it.back,
+          checked: true
+        }));
+        const box = document.getElementById('aiPreviewContainer');
+        box.classList.remove('hidden');
+        document.getElementById('aiPreviewList').innerHTML = aiGeneratedPreview.map((item, i) => `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-[#181c22] border border-slate-200 dark:border-[#262b33] cursor-pointer">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="aiGeneratedPreview[${i}].checked = this.checked" class="mt-1 accent-[#dc2626]" />
+            <div class="text-xs space-y-1 flex-1">
+              <div class="font-bold">${item.front}</div>
+              <div class="text-slate-500 dark:text-[#9aa3b2]">${item.back}</div>
+            </div>
+          </label>
+        `).join('');
+      } catch (err) {
+        showToast('Modo offline: configure a chave da API para gerar com IA.');
+      } finally {
+        btn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    }
+
+    function parseBatchLines(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const valid = [];
+      let invalid = 0;
+      lines.forEach(line => {
+        const sep = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
+        const parts = line.split(sep).map(p => p.trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          valid.push({
+            front: parts[0],
+            back: parts[1],
+            category: ensureCategoryExists(parts[2] || 'Geral'),
+            type: parts[3] || 'Conceito'
+          });
+        } else invalid++;
+      });
+      return { valid, invalid };
+    }
+
+    // ===================== EVENTOS & INIT =====================
+    function bindEvents() {
+      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+      document.getElementById('btnThemeToggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+      // Flashcards
+      document.getElementById('flashcardContainer').addEventListener('click', flipCard);
+      document.getElementById('btnFcFlip').addEventListener('click', flipCard);
+      document.getElementById('btnFcNext').addEventListener('click', nextCard);
+      document.getElementById('btnFcPrev').addEventListener('click', prevCard);
+      document.getElementById('btnFcShuffle').addEventListener('click', () => { filteredCards.sort(() => Math.random() - 0.5); fcIndex = 0; renderFlashcard(); showToast('Baralho embaralhado!'); });
+      document.getElementById('fcCategoryFilter').addEventListener('change', applyFcFilters);
+      document.getElementById('fcTypeFilter').addEventListener('change', applyFcFilters);
+      document.getElementById('fcSourceFilter').addEventListener('change', applyFcFilters);
+      document.getElementById('fcSearch').addEventListener('input', applyFcFilters);
+      document.getElementById('btnExportAnki').addEventListener('click', exportToAnki);
+      document.getElementById('btnExportJson').addEventListener('click', exportBackupJson);
+      document.getElementById('inputImportJsonOffline').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) importJsonOffline(f);
+        e.target.value = '';
+      });
+      document.getElementById('btnNewCard').addEventListener('click', () => { switchLibMode('manual'); openModal('modalNewCard'); });
+
+      document.getElementById('btnFcTimerToggle').addEventListener('click', (e) => {
+        if (fcTimerInterval) {
+          clearInterval(fcTimerInterval); fcTimerInterval = null; e.target.textContent = 'Iniciar';
+        } else {
+          e.target.textContent = 'Pausar';
+          fcTimerInterval = setInterval(() => {
+            fcTimerSec++;
+            const m = String(Math.floor(fcTimerSec / 60)).padStart(2, '0');
+            const s = String(fcTimerSec % 60).padStart(2, '0');
+            document.getElementById('fcTimerDisplay').textContent = `${m}:${s}`;
+          }, 1000);
+        }
+      });
+
+      // Modal Expandir
+      document.querySelectorAll('.lib-mode-btn').forEach(btn => btn.addEventListener('click', () => switchLibMode(btn.dataset.libmode)));
+      document.getElementById('btnGenerateAI').addEventListener('click', generateFlashcardsWithAI);
+      document.getElementById('btnAiAddSelected').addEventListener('click', () => {
+        const selected = aiGeneratedPreview.filter(x => x.checked);
+        if (!selected.length) { showToast('Selecione ao menos 1 card.'); return; }
+        selected.forEach(item => allCards.push({ _id: item.id, _source: 'ai', category: item.category, type: item.type, front: item.front, back: item.back }));
+        aiGeneratedPreview = [];
+        document.getElementById('aiPreviewContainer').classList.add('hidden');
+        saveState(); refreshCategorySelects(); applyFcFilters(); closeModal('modalNewCard');
+        showToast(`${selected.length} card(s) da IA adicionados!`);
+      });
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          document.getElementById('importBatchText').value = r.result || '';
+          const { valid, invalid } = parseBatchLines(r.result || '');
+          document.getElementById('importStatsPreview').textContent = `Pronto: ${valid.length} válido(s) · ${invalid} ignorada(s).`;
+        };
+        r.readAsText(f, 'utf-8');
+      });
+      document.getElementById('importBatchText').addEventListener('input', (e) => {
+        const { valid, invalid } = parseBatchLines(e.target.value);
+        document.getElementById('importStatsPreview').textContent = `Pronto: ${valid.length} válido(s) · ${invalid} ignorada(s).`;
+      });
+      document.getElementById('btnImportBatchConfirm').addEventListener('click', () => {
+        const { valid } = parseBatchLines(document.getElementById('importBatchText').value);
+        if (!valid.length) { showToast('Nenhum card válido encontrado.'); return; }
+        valid.forEach((c, idx) => allCards.push({ ...c, _id: 'imp_' + Date.now() + '_' + idx, _source: 'custom' }));
+        document.getElementById('importBatchText').value = '';
+        saveState(); refreshCategorySelects(); applyFcFilters(); closeModal('modalNewCard');
+        showToast(`${valid.length} card(s) importados em lote!`);
+      });
+      document.getElementById('btnInsertCloze').addEventListener('click', () => {
+        const ta = document.getElementById('ncFront');
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        const sel = ta.value.slice(start, end) || 'texto';
+        ta.value = ta.value.slice(0, start) + `{{c1::${sel}}}` + ta.value.slice(end);
+        ta.focus();
+      });
+      document.getElementById('formNewCard').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newCatRaw = document.getElementById('ncNewCategory').value.trim();
+        const cat = newCatRaw ? ensureCategoryExists(newCatRaw) : document.getElementById('ncCategory').value;
+        allCards.push({
+          _id: 'man_' + Date.now(), _source: 'custom', category: cat,
+          type: document.getElementById('ncType').value,
+          front: document.getElementById('ncFront').value.trim(),
+          back: document.getElementById('ncBack').value.trim()
+        });
+        saveState(); refreshCategorySelects(); closeModal('modalNewCard'); e.target.reset(); applyFcFilters();
+        showToast('Novo card adicionado!');
+      });
+
+      // Estatísticas
+      document.querySelectorAll('.stat-period-btn').forEach(btn => btn.addEventListener('click', () => { statPeriod = btn.dataset.period; renderStats(); }));
+      document.getElementById('btnResetStats').addEventListener('click', () => openModal('modalConfirmReset'));
+      document.getElementById('btnConfirmResetStats').addEventListener('click', () => { resolutions = []; saveState(); closeModal('modalConfirmReset'); renderStats(); showToast('Estatísticas zeradas!'); });
+
+      // Histórico
+      document.getElementById('histCategoryFilter').addEventListener('change', renderHistory);
+      document.getElementById('btnAddStudy').addEventListener('click', () => openModal('modalAddStudy'));
+      document.getElementById('formAddStudy').addEventListener('submit', (e) => {
+        e.preventDefault();
+        historyLogs.unshift({
+          id: Date.now(), date: new Date().toISOString(),
+          category: document.getElementById('stCategory').value,
+          type: document.getElementById('stType').value,
+          minutes: parseInt(document.getElementById('stMinutes').value, 10) || 15,
+          note: document.getElementById('stNote').value.trim()
+        });
+        saveState(); closeModal('modalAddStudy'); e.target.reset(); renderHistory(); showToast('Estudo registrado!');
+      });
+
+      // Revisões
+      document.querySelectorAll('.rev-tab').forEach(b => b.addEventListener('click', () => { revActiveStatus = b.dataset.rstatus; renderReviews(); }));
+      document.getElementById('btnAddReview').addEventListener('click', () => {
+        document.getElementById('rvDate').value = new Date().toISOString().slice(0, 10);
+        openModal('modalAddReview');
+      });
+      document.getElementById('formAddReview').addEventListener('submit', (e) => {
+        e.preventDefault();
+        reviews.unshift({
+          id: Date.now(), title: document.getElementById('rvTitle').value.trim(),
+          date: document.getElementById('rvDate').value, status: document.getElementById('rvStatus').value
+        });
+        saveState(); closeModal('modalAddReview'); e.target.reset(); renderReviews(); showToast('Revisão agendada!');
+      });
+
+      // Radar
+      ['radarAreaFilter', 'radarScopeFilter', 'radarStatusFilter', 'radarFavOnly'].forEach(id => document.getElementById(id).addEventListener('change', renderRadar));
+      document.getElementById('btnAddContest').addEventListener('click', () => openModal('modalAddContest'));
+      document.getElementById('formAddContest').addEventListener('submit', (e) => {
+        e.preventDefault();
+        contests.unshift({
+          id: Date.now(), organ: document.getElementById('ctOrgan').value.trim(),
+          role: document.getElementById('ctRole').value.trim(), area: document.getElementById('ctArea').value,
+          scope: document.getElementById('ctScope').value, status: document.getElementById('ctStatus').value,
+          vacancies: document.getElementById('ctVacancies').value || 'A definir',
+          salary: document.getElementById('ctSalary').value || 'A definir',
+          board: document.getElementById('ctBoard').value || 'A definir',
+          deadline: document.getElementById('ctDeadline').value || 'Em breve', fav: true
+        });
+        saveState(); closeModal('modalAddContest'); e.target.reset(); renderRadar(); showToast('Concurso cadastrado!');
+      });
+
+      // Perfil & Story
+      document.getElementById('btnSaveProfile').addEventListener('click', () => {
+        profile.name = document.getElementById('inputProfileName').value.trim() || 'Estudante';
+        profile.insta = document.getElementById('inputProfileInsta').value.trim() || '@estudante';
+        profile.dailyGoal = parseInt(document.getElementById('inputDailyGoal').value, 10) || 12;
+        saveState(); renderProfile(); showToast('Perfil salvo!');
+      });
+      document.querySelectorAll('.boost-btn').forEach(btn => btn.addEventListener('click', () => {
+        incrementCardsSeen(parseInt(btn.dataset.boost, 10)); renderProfile();
+      }));
+      document.getElementById('btnShareProfileSummary').addEventListener('click', () => {
+        const { current } = getRankByCards(totalCardsReviewed);
+        openStoryModal(`Patente: ${current.name}`, `${totalCardsReviewed} flashcards vistos`);
+      });
+      document.getElementById('btnPromoShareStory').addEventListener('click', () => {
+        closeModal('modalPromotion');
+        const { current } = getRankByCards(totalCardsReviewed);
+        openStoryModal(`PROMOVIDO A ${current.name.toUpperCase()}`, `${totalCardsReviewed} flashcards vistos`, current);
+      });
+      document.getElementById('btnDownloadStory').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = 'conquista-caveirinha.png';
+        a.href = document.getElementById('storyCanvas').toDataURL('image/png');
+        a.click();
+        showToast('Imagem PNG baixada!');
+      });
+      document.getElementById('btnCopyCaption').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = currentStoryPayload.caption;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('Legenda copiada!');
+      });
+      document.getElementById('btnWebShareStory').addEventListener('click', async () => {
+        try {
+          const blob = await new Promise(res => document.getElementById('storyCanvas').toBlob(res, 'image/png'));
+          const file = new File([blob], 'conquista-caveirinha.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: currentStoryPayload.caption });
+          else showToast('Use o botão Baixar PNG neste dispositivo.');
+        } catch { showToast('Compartilhamento cancelado.'); }
+      });
+
+      // Atalhos de Teclado nos Flashcards
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (document.getElementById('tab-flashcards').classList.contains('hidden')) return;
+        if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); flipCard(); }
+        if (e.code === 'ArrowRight') nextCard();
+        if (e.code === 'ArrowLeft') prevCard();
+        if (e.key.toLowerCase() === 's') { filteredCards.sort(() => Math.random() - 0.5); fcIndex = 0; renderFlashcard(); showToast('Baralho embaralhado!'); }
+      });
+    }
+
+    loadState();
+    refreshCategorySelects();
+    bindEvents();
+    updateHeaderRank();
+    applyFcFilters();
+    renderExamsHome();
+    switchTab('flashcards');
+  </script>
+</body>
+</html>
