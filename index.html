@@ -2390,14 +2390,13 @@
         if (e.key.toLowerCase() === 's') { filteredCards.sort(() => Math.random() - 0.5); fcIndex = 0; renderFlashcard(); showToast('Baralho embaralhado!'); }
       });
     }
-
-    loadState();
-    refreshCategorySelects();
-    bindEvents();
-    updateHeaderRank();
-    applyFcFilters();
-    renderExamsHome();
-    switchTab('flashcards');
-  </script>
+loadState();
+refreshCategorySelects();
+bindEvents();
+updateHeaderRank();
+applyFcFilters();
+renderExamsHome();
+switchTab('flashcards');
+</script>
 </body>
 </html>
